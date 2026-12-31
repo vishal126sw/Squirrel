@@ -1,0 +1,1 @@
+"""Squirrel API package."""

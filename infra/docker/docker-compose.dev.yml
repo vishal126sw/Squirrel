@@ -5,32 +5,28 @@
 #   docker compose --env-file .env \
 #     -f infra/docker/docker-compose.yml \
 #     -f infra/docker/docker-compose.dev.yml \
-#     up -d
+#     up -d --build
 #
-# This overlay keeps loopback-only port bindings (127.0.0.1) while mounting
-# source directories for live reloading and relaxing read_only for dev tooling.
+# Keeps loopback-only port bindings (127.0.0.1) while mounting source code
+# for Uvicorn auto-reload and relaxing read_only for dev tooling.
 # ==============================================================================
 
 services:
   api:
-    # Allow dev watchers, package caches, and temp writes during hot reload
     read_only: false
     environment:
-      NODE_ENV: development
       LOG_LEVEL: ${LOG_LEVEL:-debug}
-      CHOKIDAR_USEPOLLING: "true" # Reliable file watching on Windows Docker mounts
     volumes:
-      - ../../apps/api:/app/apps/api:cached
-      - ../../packages/core:/app/packages/core:cached
+      - ../../apps/api/src:/app/src:cached
       - squirrel_db_data:/data
-    ports:
-      # Optional Node inspector port — still strictly bound to loopback
-      - "127.0.0.1:${API_DEBUG_PORT:-9229}:9229"
-    # Replace with your dev watcher command once apps/api is initialized (e.g. npm run dev)
     command:
-      - node
-      - -e
-      - "console.log('Squirrel API [DEV] ready (hot-reload mounts active)'); setInterval(() => {}, 1 << 30);"
+      - uvicorn
+      - src.main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "3000"
+      - --reload
 
   web:
     image: node:22-alpine
@@ -55,7 +51,7 @@ services:
     command:
       - node
       - -e
-      - "console.log('Squirrel Web [DEV] ready (hot-reload mounts active)'); setInterval(() => {}, 1 << 30);"
+      - "console.log('Squirrel Web [DEV] ready (awaiting frontend implementation)'); setInterval(() => {}, 1 << 30);"
     healthcheck:
       test: ["CMD", "node", "-e", "process.exit(0)"]
       interval: 30s

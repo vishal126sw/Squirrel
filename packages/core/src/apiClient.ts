@@ -2,74 +2,114 @@
  * Squirrel — Typed API Client Interface Stub
  *
  * Strictly aligned 1:1 with the OpenAPI 3.1 contract in
- * `packages/core/openapi.yaml`.
+ * `packages/core/openapi.yaml` and the FastAPI vertical slice in `apps/api`.
  *
  * Shared by:
  *   - apps/web (PWA)
  *   - apps/mobile
  *   - apps/mcp (future thin Gemini MCP server adapter)
- *
- * Every method name matches the corresponding OpenAPI `operationId` and
- * future MCP tool name (`list_items`, `save_item`, `update_item`,
- * `delete_item`, `sync_items`).
  */
 
-import type {
-  EncryptedItemEnvelope,
-  ItemSourceType,
-  SyncMetadata,
-} from './types/item';
+import type { EncryptedItemEnvelope, ItemSourceType } from './types/item';
 
 /** Supported Personal Access Token scopes for automated/MCP clients. */
 export type ApiTokenScope = 'read:items' | 'write:items';
+
+/** Health check payload returned by `GET /health`. */
+export interface HealthResponse {
+  status: 'ok' | 'error';
+  database: 'connected' | 'disconnected';
+}
+
+/** Collection (list) record returned by `apps/api`. */
+export interface ListRecord {
+  id: string;
+  name: string;
+  description?: string | null;
+  color_token?: string | null;
+  icon_token?: string | null;
+  item_count: number;
+  is_deleted: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ListCollectionsResponse {
+  lists: ListRecord[];
+}
+
+export interface CreateListRequest {
+  name: string;
+  description?: string | null;
+  color_token?: string | null;
+  icon_token?: string | null;
+}
+
+export interface UpdateListRequest {
+  name?: string;
+  description?: string | null;
+  color_token?: string | null;
+  icon_token?: string | null;
+}
+
+export interface DeleteListResponse {
+  id: string;
+  is_deleted: true;
+  updated_at: string;
+}
 
 /** Canonical saved item record returned by `apps/api`. */
 export interface SavedItemRecord {
   id: string;
   url: string;
-  sourceType: ItemSourceType;
-  title?: string;
-  notes?: string;
+  source_type: ItemSourceType;
+  title?: string | null;
+  notes?: string | null;
   tags: string[];
-  isRead: boolean;
-  createdAt: string;
-  sync: SyncMetadata;
+  is_read: boolean;
+  list_ids: string[];
+  is_deleted: boolean;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface ListItemsParams {
   q?: string;
-  sourceType?: ItemSourceType;
+  source_type?: ItemSourceType;
+  list_id?: string;
   tag?: string[];
-  isRead?: boolean;
+  is_read?: boolean;
   limit?: number;
   cursor?: string;
 }
 
 export interface ListItemsResponse {
   items: SavedItemRecord[];
-  nextCursor?: string | null;
+  next_cursor?: string | null;
 }
 
 export interface SaveItemRequest {
   url: string;
-  sourceType: ItemSourceType;
-  title?: string;
-  notes?: string;
+  source_type: ItemSourceType;
+  title?: string | null;
+  notes?: string | null;
   tags?: string[];
-  isRead?: boolean;
+  is_read?: boolean;
+  list_id?: string | null;
 }
 
 export interface UpdateItemRequest {
-  title?: string;
-  notes?: string;
+  title?: string | null;
+  notes?: string | null;
   tags?: string[];
-  isRead?: boolean;
+  is_read?: boolean;
+  list_id?: string | null;
 }
 
 export interface DeleteItemResponse {
   id: string;
-  isDeleted: true;
-  updatedAt: string;
+  is_deleted: true;
+  updated_at: string;
 }
 
 export interface SyncChange {
@@ -94,17 +134,34 @@ export interface ApiErrorResponse {
   error: {
     code: string;
     message: string;
-    requestId?: string;
+    request_id?: string;
     details?: Record<string, unknown>;
   };
 }
 
 /**
  * Typed client interface for `apps/api`.
- * Implementations must attach either a short-lived user JWT or a scoped
- * Personal Access Token (`read:items` / `write:items`) as a Bearer token.
+ * Every method name matches the OpenAPI `operationId` and future MCP tool name.
  */
 export interface SquirrelApiClient {
+  /** `GET /health` */
+  health_check(): Promise<HealthResponse>;
+
+  /** `GET /v1/lists` — Scope: `read:items` */
+  list_collections(): Promise<ListCollectionsResponse>;
+
+  /** `POST /v1/lists` — Scope: `write:items` */
+  create_collection(input: CreateListRequest): Promise<ListRecord>;
+
+  /** `GET /v1/lists/{list_id}` — Scope: `read:items` */
+  get_collection(listId: string): Promise<ListRecord>;
+
+  /** `PATCH /v1/lists/{list_id}` — Scope: `write:items` */
+  update_collection(listId: string, input: UpdateListRequest): Promise<ListRecord>;
+
+  /** `DELETE /v1/lists/{list_id}` (soft delete) — Scope: `write:items` */
+  delete_collection(listId: string): Promise<DeleteListResponse>;
+
   /** `GET /v1/items` — Scope: `read:items` */
   list_items(params?: ListItemsParams): Promise<ListItemsResponse>;
 

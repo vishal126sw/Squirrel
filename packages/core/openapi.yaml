@@ -2,7 +2,7 @@
 # Squirrel — Canonical OpenAPI 3.1 Contract (API-First)
 #
 # Single source of truth for:
-#   - apps/api (server implementation & validation)
+#   - apps/api (FastAPI + Pydantic v2 + SQLAlchemy 2.0 + SQLite)
 #   - apps/web & apps/mobile (typed client consumption via packages/core)
 #   - apps/mcp (future thin MCP server adapter for Google Gemini via @google/genai)
 #
@@ -14,35 +14,186 @@
 openapi: 3.1.0
 info:
   title: Squirrel Save-It-Later API
-  version: 0.1.0
+  version: 0.2.0
   description: >
-    Local-first API for saving, organizing, and syncing Instagram Reels and
-    website URLs. All client mutations (Web, Mobile, and future Gemini/MCP
-    agents) MUST flow through this contract.
+    Local-first API for organizing Lists (Collections) and saving Instagram
+    Reels and website URLs. All client mutations (Web, Mobile, and future
+    Gemini/MCP agents) MUST flow through this contract.
 
 servers:
   - url: http://127.0.0.1:3000
     description: Local Windows Docker host (loopback only)
 
-security:
-  - UserJWT: []
-  - PersonalAccessToken: []
-
 tags:
+  - name: health
+    description: Service and database health checks
+  - name: lists
+    description: User collections / lists for organizing saved items
   - name: items
     description: Saved Instagram Reels and website URLs
   - name: sync
     description: Local-first encrypted delta synchronization
 
 paths:
+  /health:
+    get:
+      operationId: health_check
+      tags: [health]
+      summary: Check API and SQLite database connectivity
+      security: []
+      responses:
+        "200":
+          description: Service and database are healthy.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+
+  /v1/lists:
+    get:
+      operationId: list_collections
+      tags: [lists]
+      summary: List all collections with active item counts
+      description: >
+        Returns all non-deleted lists along with the count of non-deleted
+        items assigned to each list. Maps 1:1 to MCP tool `list_collections`.
+      security:
+        - UserJWT: []
+        - PersonalAccessToken: ["read:items"]
+      responses:
+        "200":
+          description: List of collections.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListCollectionsResponse"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+    post:
+      operationId: create_collection
+      tags: [lists]
+      summary: Create a new collection (list)
+      description: >
+        Creates a new list with name, optional description, and optional
+        color/icon design tokens. Maps 1:1 to MCP tool `create_collection`.
+      security:
+        - UserJWT: []
+        - PersonalAccessToken: ["write:items"]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateListRequest"
+      responses:
+        "201":
+          description: List created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListRecord"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/lists/{list_id}:
+    parameters:
+      - name: list_id
+        in: path
+        required: true
+        description: Unique list identifier.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+
+    get:
+      operationId: get_collection
+      tags: [lists]
+      summary: Fetch a single collection with item count
+      security:
+        - UserJWT: []
+        - PersonalAccessToken: ["read:items"]
+      responses:
+        "200":
+          description: List record.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListRecord"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+    patch:
+      operationId: update_collection
+      tags: [lists]
+      summary: Rename or update a collection (list)
+      description: >
+        Updates a list's name, description, or color/icon tokens. Maps 1:1 to
+        MCP tool `update_collection`.
+      security:
+        - UserJWT: []
+        - PersonalAccessToken: ["write:items"]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateListRequest"
+      responses:
+        "200":
+          description: Updated list record.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListRecord"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+    delete:
+      operationId: delete_collection
+      tags: [lists]
+      summary: Soft-delete a collection (list)
+      description: >
+        Marks a list and its join associations with `is_deleted = true` for
+        sync compatibility. Maps 1:1 to MCP tool `delete_collection`.
+      security:
+        - UserJWT: []
+        - PersonalAccessToken: ["write:items"]
+      responses:
+        "200":
+          description: List soft-deleted.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteListResponse"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
   /v1/items:
     get:
       operationId: list_items
       tags: [items]
       summary: List or search saved items
       description: >
-        Returns non-deleted saved items matching optional full-text query,
-        source type, tag, and read-status filters. Maps 1:1 to MCP tool `list_items`.
+        Returns non-deleted saved items matching optional query, source type,
+        tag, read status, and `list_id` filters. Maps 1:1 to MCP tool `list_items`.
       security:
         - UserJWT: []
         - PersonalAccessToken: ["read:items"]
@@ -54,12 +205,20 @@ paths:
           schema:
             type: string
             maxLength: 200
-        - name: sourceType
+        - name: source_type
           in: query
           description: Filter by origin platform.
           required: false
           schema:
             $ref: "#/components/schemas/ItemSourceType"
+        - name: list_id
+          in: query
+          description: Filter items belonging to a specific collection (list).
+          required: false
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
         - name: tag
           in: query
           description: Filter items containing this tag (repeatable).
@@ -73,7 +232,7 @@ paths:
               minLength: 1
               maxLength: 50
             maxItems: 20
-        - name: isRead
+        - name: is_read
           in: query
           description: Filter by read/watched status.
           required: false
@@ -104,10 +263,8 @@ paths:
                 $ref: "#/components/schemas/ListItemsResponse"
         "400":
           $ref: "#/components/responses/BadRequest"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "403":
-          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
         "500":
           $ref: "#/components/responses/InternalError"
 
@@ -116,8 +273,9 @@ paths:
       tags: [items]
       summary: Save a new Instagram Reel or website URL
       description: >
-        Persists a new item locally and marks it pending for encrypted cloud
-        sync. Maps 1:1 to MCP tool `save_item`.
+        Persists a new item locally, optionally assigning it to a list via
+        `list_id`, and marks it pending for future encrypted cloud sync.
+        Maps 1:1 to MCP tool `save_item`.
       security:
         - UserJWT: []
         - PersonalAccessToken: ["write:items"]
@@ -136,12 +294,10 @@ paths:
                 $ref: "#/components/schemas/SavedItemRecord"
         "400":
           $ref: "#/components/responses/BadRequest"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "403":
-          $ref: "#/components/responses/Forbidden"
-        "409":
-          $ref: "#/components/responses/Conflict"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/ValidationError"
         "500":
           $ref: "#/components/responses/InternalError"
 
@@ -159,10 +315,10 @@ paths:
     patch:
       operationId: update_item
       tags: [items]
-      summary: Update tags, notes, title, or read status on a saved item
+      summary: Update tags, notes, title, read status, or list assignment
       description: >
         Applies a partial update to an existing item and bumps its sync
-        timestamp/revision. Maps 1:1 to MCP tool `update_item`.
+        timestamp. Maps 1:1 to MCP tool `update_item`.
       security:
         - UserJWT: []
         - PersonalAccessToken: ["write:items"]
@@ -181,14 +337,10 @@ paths:
                 $ref: "#/components/schemas/SavedItemRecord"
         "400":
           $ref: "#/components/responses/BadRequest"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "403":
-          $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
-        "409":
-          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/ValidationError"
         "500":
           $ref: "#/components/responses/InternalError"
 
@@ -197,7 +349,7 @@ paths:
       tags: [items]
       summary: Soft-delete a saved item
       description: >
-        Marks an item with a soft-delete tombstone (`isDeleted: true`) so
+        Marks an item with a soft-delete tombstone (`is_deleted = true`) so
         offline clients and Firestore sync converge cleanly. Maps 1:1 to
         MCP tool `delete_item`.
       security:
@@ -210,10 +362,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DeleteItemResponse"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "403":
-          $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
         "500":
@@ -223,11 +371,7 @@ paths:
     post:
       operationId: sync_items
       tags: [sync]
-      summary: Perform encrypted delta sync
-      description: >
-        Exchanges encrypted AES-256-GCM envelopes changed since `since`
-        between the caller and the local API / Firestore sync relay.
-        Maps 1:1 to MCP tool `sync_items`.
+      summary: Perform encrypted delta sync (stubbed contract for future phase)
       security:
         - UserJWT: []
         - PersonalAccessToken: ["write:items"]
@@ -239,19 +383,13 @@ paths:
               $ref: "#/components/schemas/SyncRequest"
       responses:
         "200":
-          description: Delta sync result with updated server timestamp and changes.
+          description: Delta sync result.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/SyncResponse"
         "400":
           $ref: "#/components/responses/BadRequest"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "403":
-          $ref: "#/components/responses/Forbidden"
-        "409":
-          $ref: "#/components/responses/Conflict"
         "500":
           $ref: "#/components/responses/InternalError"
 
@@ -277,26 +415,20 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/ErrorResponse"
-    Unauthorized:
-      description: Missing, expired, or invalid credentials.
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/ErrorResponse"
-    Forbidden:
-      description: Authenticated caller lacks the required token scope.
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/ErrorResponse"
     NotFound:
-      description: Requested item was not found.
+      description: Requested resource was not found.
       content:
         application/json:
           schema:
             $ref: "#/components/schemas/ErrorResponse"
-    Conflict:
-      description: Revision or duplicate conflict detected.
+    ValidationError:
+      description: Request failed schema validation.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    ServiceUnavailable:
+      description: Service or database is unavailable.
       content:
         application/json:
           schema:
@@ -309,35 +441,123 @@ components:
             $ref: "#/components/schemas/ErrorResponse"
 
   schemas:
+    HealthResponse:
+      type: object
+      additionalProperties: false
+      required: [status, database]
+      properties:
+        status:
+          type: string
+          enum: ["ok", "error"]
+        database:
+          type: string
+          enum: ["connected", "disconnected"]
+
     ItemSourceType:
       type: string
       enum: ["instagram_reel", "web"]
       description: Origin platform for a saved item.
 
-    SyncStatus:
-      type: string
-      enum: ["local_only", "pending_push", "synced", "conflict"]
-
-    SyncMetadata:
+    ListRecord:
       type: object
       additionalProperties: false
-      required: [updatedAt, isDeleted, status]
+      required: [id, name, item_count, is_deleted, created_at, updated_at]
       properties:
-        updatedAt:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          type: ["string", "null"]
+          maxLength: 500
+        color_token:
+          type: ["string", "null"]
+          maxLength: 64
+        icon_token:
+          type: ["string", "null"]
+          maxLength: 64
+        item_count:
+          type: integer
+          minimum: 0
+        is_deleted:
+          type: boolean
+        created_at:
           type: string
           format: date-time
-        isDeleted:
+        updated_at:
+          type: string
+          format: date-time
+
+    ListCollectionsResponse:
+      type: object
+      additionalProperties: false
+      required: [lists]
+      properties:
+        lists:
+          type: array
+          items:
+            $ref: "#/components/schemas/ListRecord"
+
+    CreateListRequest:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          type: ["string", "null"]
+          maxLength: 500
+        color_token:
+          type: ["string", "null"]
+          maxLength: 64
+        icon_token:
+          type: ["string", "null"]
+          maxLength: 64
+
+    UpdateListRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          type: ["string", "null"]
+          maxLength: 500
+        color_token:
+          type: ["string", "null"]
+          maxLength: 64
+        icon_token:
+          type: ["string", "null"]
+          maxLength: 64
+
+    DeleteListResponse:
+      type: object
+      additionalProperties: false
+      required: [id, is_deleted, updated_at]
+      properties:
+        id:
+          type: string
+        is_deleted:
           type: boolean
-        status:
-          $ref: "#/components/schemas/SyncStatus"
-        revision:
-          type: integer
-          minimum: 1
+          const: true
+        updated_at:
+          type: string
+          format: date-time
 
     SavedItemRecord:
       type: object
       additionalProperties: false
-      required: [id, url, sourceType, tags, isRead, createdAt, sync]
+      required: [id, url, source_type, tags, is_read, list_ids, is_deleted, created_at, updated_at]
       properties:
         id:
           type: string
@@ -347,13 +567,13 @@ components:
           type: string
           format: uri
           maxLength: 2048
-        sourceType:
+        source_type:
           $ref: "#/components/schemas/ItemSourceType"
         title:
-          type: string
+          type: ["string", "null"]
           maxLength: 300
         notes:
-          type: string
+          type: ["string", "null"]
           maxLength: 4000
         tags:
           type: array
@@ -362,30 +582,39 @@ components:
             minLength: 1
             maxLength: 50
           maxItems: 30
-        isRead:
+        is_read:
           type: boolean
-        createdAt:
+        list_ids:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 128
+        is_deleted:
+          type: boolean
+        created_at:
           type: string
           format: date-time
-        sync:
-          $ref: "#/components/schemas/SyncMetadata"
+        updated_at:
+          type: string
+          format: date-time
 
     SaveItemRequest:
       type: object
       additionalProperties: false
-      required: [url, sourceType]
+      required: [url, source_type]
       properties:
         url:
           type: string
           format: uri
           maxLength: 2048
-        sourceType:
+        source_type:
           $ref: "#/components/schemas/ItemSourceType"
         title:
-          type: string
+          type: ["string", "null"]
           maxLength: 300
         notes:
-          type: string
+          type: ["string", "null"]
           maxLength: 4000
         tags:
           type: array
@@ -395,9 +624,14 @@ components:
             maxLength: 50
           maxItems: 30
           default: []
-        isRead:
+        is_read:
           type: boolean
           default: false
+        list_id:
+          type: ["string", "null"]
+          minLength: 1
+          maxLength: 128
+          description: Optional collection ID to assign this item into immediately.
 
     UpdateItemRequest:
       type: object
@@ -405,10 +639,10 @@ components:
       minProperties: 1
       properties:
         title:
-          type: string
+          type: ["string", "null"]
           maxLength: 300
         notes:
-          type: string
+          type: ["string", "null"]
           maxLength: 4000
         tags:
           type: array
@@ -417,8 +651,12 @@ components:
             minLength: 1
             maxLength: 50
           maxItems: 30
-        isRead:
+        is_read:
           type: boolean
+        list_id:
+          type: ["string", "null"]
+          minLength: 1
+          maxLength: 128
 
     ListItemsResponse:
       type: object
@@ -429,20 +667,20 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/SavedItemRecord"
-        nextCursor:
+        next_cursor:
           type: ["string", "null"]
 
     DeleteItemResponse:
       type: object
       additionalProperties: false
-      required: [id, isDeleted, updatedAt]
+      required: [id, is_deleted, updated_at]
       properties:
         id:
           type: string
-        isDeleted:
+        is_deleted:
           type: boolean
           const: true
-        updatedAt:
+        updated_at:
           type: string
           format: date-time
 
@@ -493,7 +731,6 @@ components:
         since:
           type: ["string", "null"]
           format: date-time
-          description: ISO-8601 UTC timestamp cursor for delta pull.
         changes:
           type: array
           items:
@@ -533,13 +770,10 @@ components:
           properties:
             code:
               type: string
-              description: Stable machine-readable error code.
             message:
               type: string
-              description: Human-readable explanation suitable for logs or agent feedback.
-            requestId:
+            request_id:
               type: string
-              description: Optional correlation ID for debugging.
             details:
               type: object
               additionalProperties: true

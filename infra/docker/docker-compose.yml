@@ -1,24 +1,23 @@
 # ==============================================================================
 # Squirrel — Hardened Base Docker Compose Configuration (Windows / Linux)
-# Local-first "Save-It-Later" API hosting with SQLite persistent storage.
+# Local-first "Save-It-Later" FastAPI service with SQLite persistent storage.
 #
 # Usage (from repository root):
-#   docker compose --env-file .env -f infra/docker/docker-compose.yml up -d
-#
-# NOTE: No application code or Dockerfile exists yet (Step 2 scaffold only).
-#       In Step 3+, replace the placeholder command/image below with your
-#       multi-stage Dockerfile build.
+#   docker compose --env-file .env -f infra/docker/docker-compose.yml up -d --build
 # ==============================================================================
 
 name: squirrel
 
 services:
   api:
-    image: node:22-alpine
+    build:
+      context: ../../apps/api
+      dockerfile: Dockerfile
+    image: squirrel-api:local
     container_name: squirrel-api
     restart: unless-stopped
 
-    # Run strictly as a non-root UID/GID (override via .env if needed on Linux)
+    # Run strictly as a non-root UID/GID (matches Dockerfile user 10001:10001)
     user: "${APP_UID:-10001}:${APP_GID:-10001}"
     working_dir: /app
 
@@ -43,23 +42,21 @@ services:
       HOST: 0.0.0.0
       PORT: 3000
       LOCAL_DB_PATH: ${LOCAL_DB_PATH:-/data/squirrel.sqlite}
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////data/squirrel.sqlite}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
 
-    # Persistent named volume for the local SQLite database
+    # Persistent named volume for the local SQLite database (+ WAL/SHM files)
     volumes:
       - squirrel_db_data:/data
 
-    # Placeholder keep-alive until apps/api is implemented in Step 3.
-    # Once apps/api serves GET /health, swap healthcheck to probe localhost:3000/health.
-    command:
-      - node
-      - -e
-      - "console.log('Squirrel API container ready (awaiting Step 3 implementation)'); setInterval(() => {}, 1 << 30);"
-
     healthcheck:
-      test: ["CMD", "node", "-e", "process.exit(0)"]
-      # Switch to this once the API exposes /health:
-      # test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request, sys; r = urllib.request.urlopen('http://127.0.0.1:3000/health', timeout=3); sys.exit(0 if r.status == 200 else 1)",
+        ]
       interval: 30s
       timeout: 5s
       retries: 3
