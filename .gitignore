@@ -1,0 +1,144 @@
+# ==============================================================================
+# Squirrel — Strict .gitignore
+# Local-first "Save-It-Later" Monorepo (Windows / Docker / Firebase)
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# Environment & Secret Files
+# ------------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.env
+!*.env.example
+.envrc
+secrets/
+*.secret
+*.secrets
+
+# ------------------------------------------------------------------------------
+# Cryptographic Keys & Certificates
+# ------------------------------------------------------------------------------
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.crt
+*.cer
+*.der
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+
+# ------------------------------------------------------------------------------
+# Firebase & Cloud Credentials
+# ------------------------------------------------------------------------------
+*firebase-adminsdk*.json
+*firebase*service*account*.json
+service-account*.json
+serviceAccount*.json
+credentials.json
+application_default_credentials.json
+google-services.json
+GoogleService-Info.plist
+.firebaserc.local
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+auth-debug.log*
+ui-debug.log*
+emulator-data/
+
+# ------------------------------------------------------------------------------
+# Local Databases & Persistent Runtime Data
+# ------------------------------------------------------------------------------
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite
+*.sqlite*
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+*.sqlite3-journal
+data/
+volumes/
+backups/
+*.dump
+*.bak
+
+# ------------------------------------------------------------------------------
+# Dependencies & Package Managers
+# ------------------------------------------------------------------------------
+node_modules/
+.pnp
+.pnp.js
+.yarn/cache/
+.yarn/unplugged/
+.yarn/build-state.yml
+.yarn/install-state.gz
+.pnpm-store/
+
+# ------------------------------------------------------------------------------
+# Build, Bundle & Cache Artifacts
+# ------------------------------------------------------------------------------
+dist/
+build/
+out/
+.next/
+.nuxt/
+.output/
+.turbo/
+.cache/
+.parcel-cache/
+.vite/
+.expo/
+.expo-shared/
+android/app/build/
+ios/Pods/
+ios/build/
+*.tsbuildinfo
+*.js.map
+*.mjs.map
+*.cjs.map
+
+# ------------------------------------------------------------------------------
+# Testing, Coverage & Security Reports (Raw / Local Dumps)
+# ------------------------------------------------------------------------------
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+gitleaks-report*.json
+gitleaks-report*.sarif
+
+# ------------------------------------------------------------------------------
+# Logs
+# ------------------------------------------------------------------------------
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ------------------------------------------------------------------------------
+# OS, Editor & Windows Artifacts
+# ------------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*~

@@ -1,0 +1,88 @@
+# ==============================================================================
+# Gitleaks Configuration — Squirrel
+# Extends the default Gitleaks ruleset with custom rules for Firebase,
+# service accounts, private keys, and accidental secret leakage.
+# ==============================================================================
+
+title = "Squirrel Secret Scanning Config"
+
+[extend]
+useDefault = true
+
+# ------------------------------------------------------------------------------
+# Firebase & Google Cloud Rules
+# ------------------------------------------------------------------------------
+
+[[rules]]
+id = "firebase-api-key"
+description = "Firebase / Google API Key detected (AIza...)"
+regex = '''AIza[0-9A-Za-z\-_]{35}'''
+tags = ["key", "firebase", "google"]
+
+[[rules]]
+id = "firebase-service-account-json"
+description = "Firebase Admin SDK service account JSON credential detected"
+regex = '''"type"\s*:\s*"service_account"[\s\S]{0,600}"private_key_id"'''
+tags = ["credential", "firebase", "gcp", "service-account"]
+
+[[rules]]
+id = "firebase-database-secret"
+description = "Firebase database or private auth secret assignment"
+regex = '''(?i)(firebase[_-]?secret|firebase[_-]?private[_-]?key|firebase[_-]?admin[_-]?key)\s*[:=]\s*['"]?[0-9A-Za-z\-_/+]{20,}['"]?'''
+tags = ["secret", "firebase"]
+
+[[rules]]
+id = "firebase-storage-or-rtdb-url-with-token"
+description = "Firebase URL containing embedded auth token query parameter"
+regex = '''https://[a-z0-9-]+\.(firebaseio\.com|firebasestorage\.app)[^\s'"]*[?&]auth=[0-9A-Za-z\-_.]{12,}'''
+tags = ["token", "firebase", "url"]
+
+# ------------------------------------------------------------------------------
+# Generic Secrets, Tokens & E2EE Keys
+# ------------------------------------------------------------------------------
+
+[[rules]]
+id = "e2ee-master-key-assignment"
+description = "Hardcoded encryption / E2EE master key or salt"
+regex = '''(?i)(e2ee[_-]?key|master[_-]?key|encryption[_-]?key|jwt[_-]?secret|session[_-]?secret)\s*[:=]\s*['"][^'"]{16,}['"]'''
+tags = ["secret", "crypto", "e2ee"]
+
+[[rules]]
+id = "generic-bearer-token"
+description = "Hardcoded HTTP Bearer token"
+regex = '''(?i)authorization\s*[:=]\s*['"]?bearer\s+[A-Za-z0-9\-._~+/]+=*['"]?'''
+tags = ["token", "auth"]
+
+[[rules]]
+id = "private-key-header"
+description = "PEM-encoded private key material detected"
+regex = '''-----BEGIN (RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----'''
+tags = ["key", "private-key"]
+
+[[rules]]
+id = "dotenv-secret-value"
+description = "Potential secret value committed inside a dotenv-style file"
+path = '''(^|/)\.env(\.[^/]+)?$'''
+regex = '''(?i)(secret|token|password|passwd|api[_-]?key|private[_-]?key|client[_-]?secret)\s*=\s*['"]?[^\s'"#]{8,}'''
+tags = ["dotenv", "secret"]
+
+# ------------------------------------------------------------------------------
+# Allowlist (Safe Templates & Repository Hygiene Files)
+# ------------------------------------------------------------------------------
+
+[allowlist]
+description = "Ignore example templates, lockfiles, and security config self-references"
+paths = [
+  '''\.env\.example$''',
+  '''\.gitleaks\.toml$''',
+  '''\.gitignore$''',
+  '''package-lock\.json$''',
+  '''pnpm-lock\.yaml$''',
+  '''yarn\.lock$''',
+]
+stopwords = [
+  "YOUR_API_KEY_HERE",
+  "REPLACE_WITH_VALUE",
+  "example-placeholder",
+  "changeme",
+]
