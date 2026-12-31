@@ -38,14 +38,30 @@ if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
     exit 1
 }
 
-$null = docker info 2>&1
-if ($LASTEXITCODE -ne 0) {
+$prevErrorAction = $ErrorActionPreference
+$ErrorActionPreference = 'Continue'
+try {
+    $null = docker info 2>&1
+    $dockerInfoExit = $LASTEXITCODE
+}
+finally {
+    $ErrorActionPreference = $prevErrorAction
+}
+if ($dockerInfoExit -ne 0) {
     Write-Error 'Docker daemon is not running. Start Docker Desktop and wait until it is ready, then re-run this script.'
     exit 1
 }
 
-$composeCheck = docker compose version 2>&1
-if ($LASTEXITCODE -ne 0) {
+$prevErrorAction = $ErrorActionPreference
+$ErrorActionPreference = 'Continue'
+try {
+    $composeCheck = docker compose version 2>&1 | Where-Object { $_ -is [string] -or $_.GetType().Name -ne 'ErrorRecord' }
+    $composeExit = $LASTEXITCODE
+}
+finally {
+    $ErrorActionPreference = $prevErrorAction
+}
+if ($composeExit -ne 0) {
     Write-Error 'Docker Compose v2 plugin (`docker compose`) is not available. Update Docker Desktop and try again.'
     exit 1
 }
