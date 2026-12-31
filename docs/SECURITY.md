@@ -7,8 +7,8 @@ This document defines the security baseline for **Squirrel**—a self-hosted, lo
 - **Local Device & Windows Docker Host:** Treated as the primary storage boundary for the local database and self-hosted `apps/api` service.
 - **Cloud Sync Layer (Firebase Auth + Firestore):** Treated as an untrusted-storage sync relay for sensitive user data.
   - Authentication relies on Firebase Auth.
-  - Authorization will be enforced via least-privilege Firestore Security Rules (`infra/firebase/`).
-  - Sensitive item payloads (URLs, notes, metadata) should be encrypted client-side via `packages/core/src/e2ee/` before syncing to Firestore.
+  - Authorization is enforced via least-privilege Firestore Security Rules (`infra/firebase/firestore.rules`) with a default deny-all fallback and strict per-user isolation (`request.auth.uid == userId`).
+  - **Pairing Auth + Rules with Client-Side AES-256-GCM E2EE:** Firebase Auth and Firestore rules protect *who* can read or write a user's sync path, while client-side **AES-256-GCM** encryption (`packages/core/src/e2ee/`) protects *what* is stored. Even before data leaves the device, item payloads (Instagram Reel links, URLs, titles, notes) are encrypted into `{ ciphertext, iv, authTag, updatedAt, isDeleted }` (plus optional `keyVersion`). Firestore rules strictly reject any document containing unexpected/plaintext fields, oversize blobs, or future-dated timestamps—giving defense in depth even if cloud storage is inspected or rules are ever misconfigured.
 - **Headless Separation (`packages/core` vs. `packages/ui`):** Security-critical logic (auth, E2EE, validation, sync state) lives strictly inside `packages/core/` and `apps/api/src/security/`. Presentational code in `packages/ui/` must never handle raw private keys, service credentials, or direct database calls.
 
 ## 2. Secret Management & Prevention

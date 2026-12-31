@@ -1,0 +1,109 @@
+rules_version = '2';
+
+// ==============================================================================
+// Squirrel — Strict Firestore Security Rules
+//
+// Security Model:
+// 1. Default deny-all for every path not explicitly matched below.
+// 2. Strict per-user isolation: authenticated users may only access documents
+//    under their own `/users/{userId}` subtree.
+// 3. Zero-knowledge payload schema: saved items MUST be client-side encrypted
+//    (AES-256-GCM) blobs containing only `ciphertext`, `iv`, `authTag`,
+//    `updatedAt`, and `isDeleted` (plus optional `keyVersion`). Any plaintext
+//    fields such as `url`, `title`, or `notes` are rejected by rules.
+// 4. Size bounds and timestamp checks prevent storage abuse and clock-skew
+//    poisoning.
+// ==============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --------------------------------------------------------------------------
+    // Helper Functions
+    // --------------------------------------------------------------------------
+
+    function isAuthenticated() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidItemId(itemId) {
+      return itemId is string
+        && itemId.size() >= 1
+        && itemId.size() <= 128;
+    }
+
+    function hasValidEncryptedItemSchema(data) {
+      let allowedFields = [
+        'ciphertext',
+        'iv',
+        'authTag',
+        'updatedAt',
+        'isDeleted',
+        'keyVersion'
+      ];
+      let requiredFields = [
+        'ciphertext',
+        'iv',
+        'authTag',
+        'updatedAt',
+        'isDeleted'
+      ];
+
+      return data.keys().hasAll(requiredFields)
+        && data.keys().hasOnly(allowedFields)
+        // Base64-encoded AES-256-GCM ciphertext (max 64 KiB encoded payload)
+        && data.ciphertext is string
+        && data.ciphertext.size() >= 1
+        && data.ciphertext.size() <= 65536
+        // Base64-encoded 96-bit (12-byte) IV (~16 chars), bounded safely
+        && data.iv is string
+        && data.iv.size() >= 12
+        && data.iv.size() <= 32
+        // Base64-encoded 128-bit (16-byte) GCM auth tag (~24 chars), bounded safely
+        && data.authTag is string
+        && data.authTag.size() >= 16
+        && data.authTag.size() <= 64
+        // Soft-delete tombstone flag for local-first sync convergence
+        && data.isDeleted is bool
+        // Server/monotonic timestamp check (cannot be set in the future)
+        && data.updatedAt is timestamp
+        && data.updatedAt <= request.time
+        // Optional key rotation version
+        && (!('keyVersion' in data) || (data.keyVersion is int && data.keyVersion >= 1 && data.keyVersion <= 1000));
+    }
+
+    // --------------------------------------------------------------------------
+    // Per-User Encrypted Sync Subtree
+    // --------------------------------------------------------------------------
+
+    match /users/{userId}/items/{itemId} {
+      allow read: if isOwner(userId) && isValidItemId(itemId);
+
+      allow create: if isOwner(userId)
+        && isValidItemId(itemId)
+        && hasValidEncryptedItemSchema(request.resource.data);
+
+      allow update: if isOwner(userId)
+        && isValidItemId(itemId)
+        && hasValidEncryptedItemSchema(request.resource.data)
+        // Prevent stale overwrites / timestamp regression
+        && request.resource.data.updatedAt >= resource.data.updatedAt;
+
+      // Disallow direct hard deletes so offline devices reliably receive
+      // soft-delete tombstones (`isDeleted: true`). Use Admin SDK for account wipes.
+      allow delete: if false;
+    }
+
+    // --------------------------------------------------------------------------
+    // Default Deny-All Fallback
+    // --------------------------------------------------------------------------
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
