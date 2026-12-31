@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "useDefineForClassFields": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "Bundler",
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "baseUrl": ".",
+    "paths": {
+      "@squirrel/core": ["../../packages/core/src/index.ts"],
+      "@squirrel/core/hooks": ["../../packages/core/src/hooks/index.ts"],
+      "@squirrel/ui": ["../../packages/ui/src/index.ts"],
+      "@squirrel/ui/tokens.css": ["../../packages/ui/src/tokens/tokens.css"]
+    }
+  },
+  "include": ["src", "../../packages/core/src", "../../packages/ui/src"]
+}

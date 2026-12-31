@@ -1,0 +1,9 @@
+{
+  "name": "Squirrel",
+  "short_name": "Squirrel",
+  "description": "Local-first Save-It-Later workspace for Instagram Reels and web URLs.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff"
+}

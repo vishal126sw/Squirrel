@@ -28,6 +28,7 @@ def list_items(
     q: str | None = Query(default=None, max_length=200),
     source_type: ItemSourceType | None = Query(default=None),
     list_id: str | None = Query(default=None, min_length=1, max_length=128),
+    folder_id: str | None = Query(default=None, min_length=1, max_length=128),
     tag: list[str] | None = Query(default=None),
     is_read: bool | None = Query(default=None),
     limit: int = Query(default=25, ge=1, le=100),
@@ -38,14 +39,18 @@ def list_items(
         q=q,
         source_type=source_type,
         list_id=list_id,
+        folder_id=folder_id,
         tags=tag,
         is_read=is_read,
         limit=limit,
     )
     if result is None:
+        missing_target = (
+            f"List '{list_id}'" if list_id is not None else f"Folder '{folder_id}'"
+        )
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail={"code": "NOT_FOUND", "message": f"List '{list_id}' not found."},
+            detail={"code": "NOT_FOUND", "message": f"{missing_target} not found."},
         )
     return result
 

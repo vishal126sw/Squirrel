@@ -8,7 +8,7 @@
 #     up -d --build
 #
 # Keeps loopback-only port bindings (127.0.0.1) while mounting source code
-# for Uvicorn auto-reload and relaxing read_only for dev tooling.
+# for Uvicorn & Vite auto-reload.
 # ==============================================================================
 
 services:
@@ -42,21 +42,32 @@ services:
       - "127.0.0.1:${WEB_PORT:-5173}:5173"
     environment:
       NODE_ENV: development
+      HOME: /tmp
+      npm_config_cache: /tmp/.npm
       CHOKIDAR_USEPOLLING: "true"
-      VITE_API_BASE_URL: http://127.0.0.1:${API_PORT:-3000}
+      VITE_API_PROXY_TARGET: http://api:3000
     volumes:
       - ../../apps/web:/app/apps/web:cached
       - ../../packages/core:/app/packages/core:cached
       - ../../packages/ui:/app/packages/ui:cached
     command:
-      - node
-      - -e
-      - "console.log('Squirrel Web [DEV] ready (awaiting frontend implementation)'); setInterval(() => {}, 1 << 30);"
+      - sh
+      - -c
+      - "npm install && npm run dev -- --host 0.0.0.0 --port 5173"
     healthcheck:
-      test: ["CMD", "node", "-e", "process.exit(0)"]
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:5173/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
       interval: 30s
       timeout: 5s
       retries: 3
-      start_period: 10s
+      start_period: 30s
+    depends_on:
+      api:
+        condition: service_healthy
     networks:
       - squirrel_internal

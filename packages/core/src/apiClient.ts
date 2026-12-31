@@ -1,5 +1,5 @@
 /**
- * Squirrel — Typed API Client Interface Stub
+ * Squirrel — Typed API Client Interface Contract
  *
  * Strictly aligned 1:1 with the OpenAPI 3.1 contract in
  * `packages/core/openapi.yaml` and the FastAPI vertical slice in `apps/api`.
@@ -15,23 +15,53 @@ import type { EncryptedItemEnvelope, ItemSourceType } from './types/item';
 /** Supported Personal Access Token scopes for automated/MCP clients. */
 export type ApiTokenScope = 'read:items' | 'write:items';
 
+/** Distinguishes organizational folders/subfolders from item lists. */
+export type CollectionNodeType = 'folder' | 'list';
+
 /** Health check payload returned by `GET /health`. */
 export interface HealthResponse {
   status: 'ok' | 'error';
   database: 'connected' | 'disconnected';
 }
 
-/** Collection (list) record returned by `apps/api`. */
+/** Collection (folder or list) record returned by `apps/api`. */
 export interface ListRecord {
   id: string;
   name: string;
   description?: string | null;
   color_token?: string | null;
   icon_token?: string | null;
+  parent_id?: string | null;
+  item_type: CollectionNodeType;
   item_count: number;
   is_deleted: boolean;
   created_at: string;
   updated_at: string;
+}
+
+/** Recursive hierarchy node returned by `GET /v1/folders`. */
+export interface FolderTreeNode {
+  id: string;
+  name: string;
+  description?: string | null;
+  color_token?: string | null;
+  icon_token?: string | null;
+  parent_id?: string | null;
+  item_type: CollectionNodeType;
+  direct_item_count: number;
+  item_count: number;
+  children: FolderTreeNode[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface FolderTreeResponse {
+  nodes: FolderTreeNode[];
+}
+
+export interface ListCollectionsParams {
+  parent_id?: string;
+  item_type?: CollectionNodeType;
 }
 
 export interface ListCollectionsResponse {
@@ -43,6 +73,8 @@ export interface CreateListRequest {
   description?: string | null;
   color_token?: string | null;
   icon_token?: string | null;
+  parent_id?: string | null;
+  item_type?: CollectionNodeType;
 }
 
 export interface UpdateListRequest {
@@ -50,6 +82,7 @@ export interface UpdateListRequest {
   description?: string | null;
   color_token?: string | null;
   icon_token?: string | null;
+  parent_id?: string | null;
 }
 
 export interface DeleteListResponse {
@@ -77,6 +110,7 @@ export interface ListItemsParams {
   q?: string;
   source_type?: ItemSourceType;
   list_id?: string;
+  folder_id?: string;
   tag?: string[];
   is_read?: boolean;
   limit?: number;
@@ -147,8 +181,11 @@ export interface SquirrelApiClient {
   /** `GET /health` */
   health_check(): Promise<HealthResponse>;
 
+  /** `GET /v1/folders` — Scope: `read:items` */
+  get_folder_tree(): Promise<FolderTreeResponse>;
+
   /** `GET /v1/lists` — Scope: `read:items` */
-  list_collections(): Promise<ListCollectionsResponse>;
+  list_collections(params?: ListCollectionsParams): Promise<ListCollectionsResponse>;
 
   /** `POST /v1/lists` — Scope: `write:items` */
   create_collection(input: CreateListRequest): Promise<ListRecord>;

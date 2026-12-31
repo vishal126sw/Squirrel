@@ -76,3 +76,28 @@ To keep future UX design work decoupled from business logic:
 - Never commit `.env` files, private keys (`*.pem`, `*.key`), local databases (`*.db`, `*.sqlite*`), or Firebase service account JSONs. See `.gitignore`.
 - Run Gitleaks against this repo using `.gitleaks.toml` once configured in local hooks and CI (`.github/workflows/`).
 - See [docs/SECURITY.md](docs/SECURITY.md) for full details.
+
+## Launching Locally (API + Notion-Style Web UI)
+
+1. **Generate `.env` and secrets (first time only):**
+   ```powershell
+   .\scripts\setup.ps1
+   ```
+2. **Option A — Run both API and Web UI via Docker Compose (recommended on Windows if Node is not installed):**
+   ```powershell
+   docker compose --env-file .env `
+     -f infra/docker/docker-compose.yml `
+     -f infra/docker/docker-compose.dev.yml `
+     up -d --build
+   ```
+   - Web UI: `http://127.0.0.1:5173` (Vite proxies `/v1` and `/health` to `api:3000`)
+   - API Docs (Swagger): `http://127.0.0.1:3000/docs`
+
+3. **Option B — Run Docker API + local Vite dev server (if Node 20+ is installed):**
+   ```powershell
+   docker compose --env-file .env -f infra/docker/docker-compose.yml up -d --build
+   cd apps/web
+   npm install
+   npm run dev
+   ```
+   - Vite automatically proxies `/v1` and `/health` to `http://127.0.0.1:3000`.

@@ -13,7 +13,7 @@ from fastapi.responses import JSONResponse
 from src.config import settings
 from src.db.session import check_db_health, init_db
 from src.items.router import router as items_router
-from src.lists.router import router as lists_router
+from src.lists.router import folders_router, router as lists_router
 
 
 @asynccontextmanager
@@ -80,5 +80,6 @@ def health_check() -> JSONResponse:
     )
 
 
+app.include_router(folders_router)
 app.include_router(lists_router)
 app.include_router(items_router)

@@ -1,4 +1,4 @@
-"""Pydantic v2 schemas for Lists (Collections)."""
+"""Pydantic v2 schemas for Folders and Lists (Collections)."""
 
 from __future__ import annotations
 
@@ -6,6 +6,8 @@ from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+CollectionNodeType = Literal["folder", "list"]
 
 
 class CreateListRequest(BaseModel):
@@ -15,13 +17,15 @@ class CreateListRequest(BaseModel):
     description: str | None = Field(default=None, max_length=500)
     color_token: str | None = Field(default=None, max_length=64)
     icon_token: str | None = Field(default=None, max_length=64)
+    parent_id: str | None = Field(default=None, min_length=1, max_length=128)
+    item_type: CollectionNodeType = "list"
 
     @field_validator("name")
     @classmethod
     def _strip_name(cls, value: str) -> str:
         stripped = value.strip()
         if not stripped:
-            raise ValueError("List name cannot be blank.")
+            raise ValueError("Name cannot be blank.")
         return stripped
 
 
@@ -32,6 +36,7 @@ class UpdateListRequest(BaseModel):
     description: str | None = Field(default=None, max_length=500)
     color_token: str | None = Field(default=None, max_length=64)
     icon_token: str | None = Field(default=None, max_length=64)
+    parent_id: str | None = Field(default=None, min_length=1, max_length=128)
 
     @field_validator("name")
     @classmethod
@@ -40,7 +45,7 @@ class UpdateListRequest(BaseModel):
             return None
         stripped = value.strip()
         if not stripped:
-            raise ValueError("List name cannot be blank.")
+            raise ValueError("Name cannot be blank.")
         return stripped
 
 
@@ -52,6 +57,8 @@ class ListRecord(BaseModel):
     description: str | None = None
     color_token: str | None = None
     icon_token: str | None = None
+    parent_id: str | None = None
+    item_type: CollectionNodeType = "list"
     item_count: int = 0
     is_deleted: bool
     created_at: datetime
@@ -60,6 +67,25 @@ class ListRecord(BaseModel):
 
 class ListCollectionsResponse(BaseModel):
     lists: list[ListRecord]
+
+
+class FolderTreeNode(BaseModel):
+    id: str
+    name: str
+    description: str | None = None
+    color_token: str | None = None
+    icon_token: str | None = None
+    parent_id: str | None = None
+    item_type: CollectionNodeType
+    direct_item_count: int = 0
+    item_count: int = 0
+    children: list[FolderTreeNode] = Field(default_factory=list)
+    created_at: datetime
+    updated_at: datetime
+
+
+class FolderTreeResponse(BaseModel):
+    nodes: list[FolderTreeNode]
 
 
 class DeleteListResponse(BaseModel):

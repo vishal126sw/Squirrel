@@ -14,11 +14,12 @@
 openapi: 3.1.0
 info:
   title: Squirrel Save-It-Later API
-  version: 0.2.0
+  version: 0.3.0
   description: >
-    Local-first API for organizing Lists (Collections) and saving Instagram
-    Reels and website URLs. All client mutations (Web, Mobile, and future
-    Gemini/MCP agents) MUST flow through this contract.
+    Local-first API for organizing nested Folders, Subfolders, Lists
+    (Collections), and saving Instagram Reels and website URLs. All client
+    mutations (Web, Mobile, and future Gemini/MCP agents) MUST flow through
+    this contract.
 
 servers:
   - url: http://127.0.0.1:3000
@@ -27,8 +28,10 @@ servers:
 tags:
   - name: health
     description: Service and database health checks
+  - name: folders
+    description: Recursive folder/subfolder/list hierarchy
   - name: lists
-    description: User collections / lists for organizing saved items
+    description: User collections and folders
   - name: items
     description: Saved Instagram Reels and website URLs
   - name: sync
@@ -51,20 +54,58 @@ paths:
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
 
-  /v1/lists:
+  /v1/folders:
     get:
-      operationId: list_collections
-      tags: [lists]
-      summary: List all collections with active item counts
+      operationId: get_folder_tree
+      tags: [folders]
+      summary: Retrieve nested folder, subfolder, and list hierarchy
       description: >
-        Returns all non-deleted lists along with the count of non-deleted
-        items assigned to each list. Maps 1:1 to MCP tool `list_collections`.
+        Returns the full nested tree of non-deleted folders, subfolders, and
+        lists with direct and aggregate item counts. Maps 1:1 to MCP tool
+        `get_folder_tree`.
       security:
         - UserJWT: []
         - PersonalAccessToken: ["read:items"]
       responses:
         "200":
-          description: List of collections.
+          description: Nested hierarchy tree.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FolderTreeResponse"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/lists:
+    get:
+      operationId: list_collections
+      tags: [lists]
+      summary: List collections or folders with item counts
+      description: >
+        Returns non-deleted folders and/or lists, optionally filtered by
+        `parent_id` (`root` for top-level nodes) and `item_type`. Maps 1:1 to
+        MCP tool `list_collections`.
+      security:
+        - UserJWT: []
+        - PersonalAccessToken: ["read:items"]
+      parameters:
+        - name: parent_id
+          in: query
+          description: Filter by parent folder ID, or `"root"` for top-level nodes.
+          required: false
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+        - name: item_type
+          in: query
+          description: Filter by node kind (`folder` or `list`).
+          required: false
+          schema:
+            $ref: "#/components/schemas/CollectionNodeType"
+      responses:
+        "200":
+          description: List of collections/folders.
           content:
             application/json:
               schema:
@@ -75,10 +116,11 @@ paths:
     post:
       operationId: create_collection
       tags: [lists]
-      summary: Create a new collection (list)
+      summary: Create a new folder, subfolder, or list
       description: >
-        Creates a new list with name, optional description, and optional
-        color/icon design tokens. Maps 1:1 to MCP tool `create_collection`.
+        Creates a new node (`item_type` defaults to `list`), optionally nested
+        under a parent folder via `parent_id`. Maps 1:1 to MCP tool
+        `create_collection`.
       security:
         - UserJWT: []
         - PersonalAccessToken: ["write:items"]
@@ -90,13 +132,15 @@ paths:
               $ref: "#/components/schemas/CreateListRequest"
       responses:
         "201":
-          description: List created.
+          description: Folder or list created.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ListRecord"
         "400":
           $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
         "422":
           $ref: "#/components/responses/ValidationError"
         "500":
@@ -107,7 +151,7 @@ paths:
       - name: list_id
         in: path
         required: true
-        description: Unique list identifier.
+        description: Unique folder or list identifier.
         schema:
           type: string
           minLength: 1
@@ -116,13 +160,13 @@ paths:
     get:
       operationId: get_collection
       tags: [lists]
-      summary: Fetch a single collection with item count
+      summary: Fetch a single folder or list with item count
       security:
         - UserJWT: []
         - PersonalAccessToken: ["read:items"]
       responses:
         "200":
-          description: List record.
+          description: Folder or list record.
           content:
             application/json:
               schema:
@@ -135,10 +179,10 @@ paths:
     patch:
       operationId: update_collection
       tags: [lists]
-      summary: Rename or update a collection (list)
+      summary: Rename, restyle, or move a folder or list
       description: >
-        Updates a list's name, description, or color/icon tokens. Maps 1:1 to
-        MCP tool `update_collection`.
+        Updates a folder/list's name, description, color/icon tokens, or
+        `parent_id`. Maps 1:1 to MCP tool `update_collection`.
       security:
         - UserJWT: []
         - PersonalAccessToken: ["write:items"]
@@ -150,7 +194,7 @@ paths:
               $ref: "#/components/schemas/UpdateListRequest"
       responses:
         "200":
-          description: Updated list record.
+          description: Updated folder or list record.
           content:
             application/json:
               schema:
@@ -167,16 +211,17 @@ paths:
     delete:
       operationId: delete_collection
       tags: [lists]
-      summary: Soft-delete a collection (list)
+      summary: Soft-delete a folder or list (and its descendants)
       description: >
-        Marks a list and its join associations with `is_deleted = true` for
-        sync compatibility. Maps 1:1 to MCP tool `delete_collection`.
+        Marks a node, any nested subfolders/lists, and their join associations
+        with `is_deleted = true` for sync compatibility. Maps 1:1 to MCP tool
+        `delete_collection`.
       security:
         - UserJWT: []
         - PersonalAccessToken: ["write:items"]
       responses:
         "200":
-          description: List soft-deleted.
+          description: Folder or list soft-deleted.
           content:
             application/json:
               schema:
@@ -193,7 +238,8 @@ paths:
       summary: List or search saved items
       description: >
         Returns non-deleted saved items matching optional query, source type,
-        tag, read status, and `list_id` filters. Maps 1:1 to MCP tool `list_items`.
+        tag, read status, `list_id`, or `folder_id` (branch) filters.
+        Maps 1:1 to MCP tool `list_items`.
       security:
         - UserJWT: []
         - PersonalAccessToken: ["read:items"]
@@ -213,7 +259,15 @@ paths:
             $ref: "#/components/schemas/ItemSourceType"
         - name: list_id
           in: query
-          description: Filter items belonging to a specific collection (list).
+          description: Filter items belonging directly to a specific list.
+          required: false
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+        - name: folder_id
+          in: query
+          description: Filter items belonging to any list within a folder/subfolder subtree.
           required: false
           schema:
             type: string
@@ -453,6 +507,11 @@ components:
           type: string
           enum: ["connected", "disconnected"]
 
+    CollectionNodeType:
+      type: string
+      enum: ["folder", "list"]
+      description: Distinguishes organizational folders/subfolders from item lists.
+
     ItemSourceType:
       type: string
       enum: ["instagram_reel", "web"]
@@ -461,7 +520,7 @@ components:
     ListRecord:
       type: object
       additionalProperties: false
-      required: [id, name, item_count, is_deleted, created_at, updated_at]
+      required: [id, name, item_type, item_count, is_deleted, created_at, updated_at]
       properties:
         id:
           type: string
@@ -480,6 +539,12 @@ components:
         icon_token:
           type: ["string", "null"]
           maxLength: 64
+        parent_id:
+          type: ["string", "null"]
+          minLength: 1
+          maxLength: 128
+        item_type:
+          $ref: "#/components/schemas/CollectionNodeType"
         item_count:
           type: integer
           minimum: 0
@@ -491,6 +556,63 @@ components:
         updated_at:
           type: string
           format: date-time
+
+    FolderTreeNode:
+      type: object
+      additionalProperties: false
+      required:
+        [id, name, item_type, item_count, direct_item_count, children, created_at, updated_at]
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          type: ["string", "null"]
+          maxLength: 500
+        color_token:
+          type: ["string", "null"]
+          maxLength: 64
+        icon_token:
+          type: ["string", "null"]
+          maxLength: 64
+        parent_id:
+          type: ["string", "null"]
+          minLength: 1
+          maxLength: 128
+        item_type:
+          $ref: "#/components/schemas/CollectionNodeType"
+        direct_item_count:
+          type: integer
+          minimum: 0
+        item_count:
+          type: integer
+          minimum: 0
+          description: Aggregate non-deleted item count across this node and descendants.
+        children:
+          type: array
+          items:
+            $ref: "#/components/schemas/FolderTreeNode"
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    FolderTreeResponse:
+      type: object
+      additionalProperties: false
+      required: [nodes]
+      properties:
+        nodes:
+          type: array
+          items:
+            $ref: "#/components/schemas/FolderTreeNode"
 
     ListCollectionsResponse:
       type: object
@@ -520,6 +642,13 @@ components:
         icon_token:
           type: ["string", "null"]
           maxLength: 64
+        parent_id:
+          type: ["string", "null"]
+          minLength: 1
+          maxLength: 128
+        item_type:
+          $ref: "#/components/schemas/CollectionNodeType"
+          default: "list"
 
     UpdateListRequest:
       type: object
@@ -539,6 +668,10 @@ components:
         icon_token:
           type: ["string", "null"]
           maxLength: 64
+        parent_id:
+          type: ["string", "null"]
+          minLength: 1
+          maxLength: 128
 
     DeleteListResponse:
       type: object
@@ -631,7 +764,7 @@ components:
           type: ["string", "null"]
           minLength: 1
           maxLength: 128
-          description: Optional collection ID to assign this item into immediately.
+          description: Optional list ID to assign this item into immediately.
 
     UpdateItemRequest:
       type: object

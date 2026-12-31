@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections import defaultdict
+
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
@@ -34,10 +36,43 @@ def _ensure_list_exists(db: Session, list_id: str) -> bool:
             select(ListModel.id).where(
                 ListModel.id == list_id,
                 ListModel.is_deleted.is_(False),
+                ListModel.item_type == "list",
             )
         ).scalar_one_or_none()
         is not None
     )
+
+
+def _descendant_list_ids(db: Session, folder_id: str) -> list[str] | None:
+    """Collect all active `list` IDs within a folder subtree, or None if folder missing."""
+    folder = db.execute(
+        select(ListModel).where(
+            ListModel.id == folder_id,
+            ListModel.is_deleted.is_(False),
+            ListModel.item_type == "folder",
+        )
+    ).scalar_one_or_none()
+    if folder is None:
+        return None
+
+    active_nodes = (
+        db.execute(select(ListModel).where(ListModel.is_deleted.is_(False)))
+        .scalars()
+        .all()
+    )
+    children_map: dict[str | None, list[ListModel]] = defaultdict(list)
+    for node in active_nodes:
+        children_map[node.parent_id].append(node)
+
+    list_ids: list[str] = []
+    queue: list[ListModel] = [folder]
+    while queue:
+        current = queue.pop(0)
+        if current.item_type == "list":
+            list_ids.append(current.id)
+        else:
+            queue.extend(children_map.get(current.id, []))
+    return list_ids
 
 
 def _active_list_ids(db: Session, item_id: str) -> list[str]:
@@ -80,16 +115,25 @@ def list_items(
     q: str | None = None,
     source_type: str | None = None,
     list_id: str | None = None,
+    folder_id: str | None = None,
     tags: list[str] | None = None,
     is_read: bool | None = None,
     limit: int = 25,
 ) -> ListItemsResponse | None:
     """List non-deleted saved items with optional filters.
 
-    Returns `None` when `list_id` is supplied and does not reference an active list.
+    Returns `None` when `list_id` or `folder_id` does not reference an active node.
     """
     if list_id is not None and not _ensure_list_exists(db, list_id):
         return None
+
+    branch_list_ids: list[str] | None = None
+    if folder_id is not None:
+        branch_list_ids = _descendant_list_ids(db, folder_id)
+        if branch_list_ids is None:
+            return None
+        if not branch_list_ids:
+            return ListItemsResponse(items=[], next_cursor=None)
 
     stmt = select(ItemModel).where(ItemModel.is_deleted.is_(False))
 
@@ -97,6 +141,15 @@ def list_items(
         stmt = stmt.join(ItemListLink, ItemListLink.item_id == ItemModel.id).where(
             ItemListLink.list_id == list_id,
             ItemListLink.is_deleted.is_(False),
+        )
+    elif branch_list_ids is not None:
+        stmt = (
+            stmt.join(ItemListLink, ItemListLink.item_id == ItemModel.id)
+            .where(
+                ItemListLink.list_id.in_(branch_list_ids),
+                ItemListLink.is_deleted.is_(False),
+            )
+            .distinct()
         )
 
     if source_type is not None:

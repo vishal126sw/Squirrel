@@ -63,6 +63,38 @@ SessionLocal = sessionmaker(
 )
 
 
+def _apply_sqlite_column_upgrades() -> None:
+    """Idempotently add new columns on pre-existing local SQLite databases.
+
+    Will be superseded by Alembic migrations in a future phase.
+    """
+    with engine.begin() as conn:
+        rows = conn.execute(text("PRAGMA table_info(lists)")).fetchall()
+        existing_cols = {row[1] for row in rows}
+        if "parent_id" not in existing_cols:
+            conn.execute(
+                text(
+                    "ALTER TABLE lists ADD COLUMN parent_id VARCHAR(128) REFERENCES lists(id) ON DELETE CASCADE"
+                )
+            )
+            conn.execute(
+                text(
+                    "CREATE INDEX IF NOT EXISTS ix_lists_parent_deleted ON lists (parent_id, is_deleted)"
+                )
+            )
+        if "item_type" not in existing_cols:
+            conn.execute(
+                text(
+                    "ALTER TABLE lists ADD COLUMN item_type VARCHAR(16) NOT NULL DEFAULT 'list'"
+                )
+            )
+            conn.execute(
+                text(
+                    "CREATE INDEX IF NOT EXISTS ix_lists_type_deleted ON lists (item_type, is_deleted)"
+                )
+            )
+
+
 def init_db() -> None:
     """Create tables on startup.
 
@@ -73,6 +105,8 @@ def init_db() -> None:
     from src.db import models  # noqa: F401
 
     Base.metadata.create_all(bind=engine)
+    if _is_sqlite:
+        _apply_sqlite_column_upgrades()
 
 
 def check_db_health() -> bool:

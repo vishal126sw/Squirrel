@@ -1,4 +1,4 @@
-"""SQLAlchemy 2.0 ORM models for Lists, Saved Items, and join relations."""
+"""SQLAlchemy 2.0 ORM models for Folders, Lists, Saved Items, and join relations."""
 
 from __future__ import annotations
 
@@ -63,7 +63,7 @@ class ItemListLink(Base):
 
 
 class ListModel(Base):
-    """User-created collection / list."""
+    """User-created organizational node: either a nested `folder` or a `list`."""
 
     __tablename__ = "lists"
 
@@ -72,6 +72,14 @@ class ListModel(Base):
     description: Mapped[str | None] = mapped_column(String(500), nullable=True)
     color_token: Mapped[str | None] = mapped_column(String(64), nullable=True)
     icon_token: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    parent_id: Mapped[str | None] = mapped_column(
+        String(128),
+        ForeignKey("lists.id", ondelete="CASCADE"),
+        nullable=True,
+    )
+    item_type: Mapped[str] = mapped_column(
+        String(16), nullable=False, default="list"
+    )
     is_deleted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=utc_now
@@ -86,6 +94,8 @@ class ListModel(Base):
 
     __table_args__ = (
         Index("ix_lists_is_deleted_updated_at", "is_deleted", "updated_at"),
+        Index("ix_lists_parent_deleted", "parent_id", "is_deleted"),
+        Index("ix_lists_type_deleted", "item_type", "is_deleted"),
     )
 
 
