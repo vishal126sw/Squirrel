@@ -1,0 +1,84 @@
+# ==============================================================================
+# Squirrel — Hardened Base Docker Compose Configuration (Windows / Linux)
+# Local-first "Save-It-Later" API hosting with SQLite persistent storage.
+#
+# Usage (from repository root):
+#   docker compose --env-file .env -f infra/docker/docker-compose.yml up -d
+#
+# NOTE: No application code or Dockerfile exists yet (Step 2 scaffold only).
+#       In Step 3+, replace the placeholder command/image below with your
+#       multi-stage Dockerfile build.
+# ==============================================================================
+
+name: squirrel
+
+services:
+  api:
+    image: node:22-alpine
+    container_name: squirrel-api
+    restart: unless-stopped
+
+    # Run strictly as a non-root UID/GID (override via .env if needed on Linux)
+    user: "${APP_UID:-10001}:${APP_GID:-10001}"
+    working_dir: /app
+
+    # Defense-in-depth container hardening
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+
+    # Bind strictly to loopback so nothing is exposed to the LAN by default
+    ports:
+      - "127.0.0.1:${API_PORT:-3000}:3000"
+
+    env_file:
+      - path: ../../.env
+        required: true
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      HOST: 0.0.0.0
+      PORT: 3000
+      LOCAL_DB_PATH: ${LOCAL_DB_PATH:-/data/squirrel.sqlite}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+
+    # Persistent named volume for the local SQLite database
+    volumes:
+      - squirrel_db_data:/data
+
+    # Placeholder keep-alive until apps/api is implemented in Step 3.
+    # Once apps/api serves GET /health, swap healthcheck to probe localhost:3000/health.
+    command:
+      - node
+      - -e
+      - "console.log('Squirrel API container ready (awaiting Step 3 implementation)'); setInterval(() => {}, 1 << 30);"
+
+    healthcheck:
+      test: ["CMD", "node", "-e", "process.exit(0)"]
+      # Switch to this once the API exposes /health:
+      # test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+    networks:
+      - squirrel_internal
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  squirrel_db_data:
+    name: squirrel_db_data
+
+networks:
+  squirrel_internal:
+    name: squirrel_internal
+    driver: bridge
