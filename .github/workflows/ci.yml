@@ -1,0 +1,59 @@
+# ==============================================================================
+# Squirrel — Continuous Integration (CI)
+#
+# Placeholder pipeline for linting, typechecking, and unit tests.
+# Real commands will be wired in once workspace manifests and test suites land.
+# ==============================================================================
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Placeholder — Run linter
+        run: |
+          echo "TODO: Wire workspace linter (e.g., ESLint / Biome) once package manifests are added."
+
+  typecheck:
+    name: Typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Placeholder — Run TypeScript typecheck
+        run: |
+          echo "TODO: Wire typecheck (e.g., tsc --noEmit) across apps/* and packages/*."
+
+  unit-tests:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: [lint, typecheck]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Placeholder — Run unit tests
+        run: |
+          echo "TODO: Wire unit tests in apps/api/tests, apps/web/tests, apps/mobile/tests, and packages/core/tests."
