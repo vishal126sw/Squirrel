@@ -1,0 +1,545 @@
+# ==============================================================================
+# Squirrel — Canonical OpenAPI 3.1 Contract (API-First)
+#
+# Single source of truth for:
+#   - apps/api (server implementation & validation)
+#   - apps/web & apps/mobile (typed client consumption via packages/core)
+#   - apps/mcp (future thin MCP server adapter for Google Gemini via @google/genai)
+#
+# Every `operationId` maps 1:1 to a future MCP tool name (snake_case) with
+# strict JSON Schema definitions compatible with Gemini function calling and
+# structured outputs.
+# ==============================================================================
+
+openapi: 3.1.0
+info:
+  title: Squirrel Save-It-Later API
+  version: 0.1.0
+  description: >
+    Local-first API for saving, organizing, and syncing Instagram Reels and
+    website URLs. All client mutations (Web, Mobile, and future Gemini/MCP
+    agents) MUST flow through this contract.
+
+servers:
+  - url: http://127.0.0.1:3000
+    description: Local Windows Docker host (loopback only)
+
+security:
+  - UserJWT: []
+  - PersonalAccessToken: []
+
+tags:
+  - name: items
+    description: Saved Instagram Reels and website URLs
+  - name: sync
+    description: Local-first encrypted delta synchronization
+
+paths:
+  /v1/items:
+    get:
+      operationId: list_items
+      tags: [items]
+      summary: List or search saved items
+      description: >
+        Returns non-deleted saved items matching optional full-text query,
+        source type, tag, and read-status filters. Maps 1:1 to MCP tool `list_items`.
+      security:
+        - UserJWT: []
+        - PersonalAccessToken: ["read:items"]
+      parameters:
+        - name: q
+          in: query
+          description: Optional keyword search across title, notes, and URL.
+          required: false
+          schema:
+            type: string
+            maxLength: 200
+        - name: sourceType
+          in: query
+          description: Filter by origin platform.
+          required: false
+          schema:
+            $ref: "#/components/schemas/ItemSourceType"
+        - name: tag
+          in: query
+          description: Filter items containing this tag (repeatable).
+          required: false
+          style: form
+          explode: true
+          schema:
+            type: array
+            items:
+              type: string
+              minLength: 1
+              maxLength: 50
+            maxItems: 20
+        - name: isRead
+          in: query
+          description: Filter by read/watched status.
+          required: false
+          schema:
+            type: boolean
+        - name: limit
+          in: query
+          description: Maximum number of items to return (1–100).
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+        - name: cursor
+          in: query
+          description: Opaque pagination cursor from a previous response.
+          required: false
+          schema:
+            type: string
+            maxLength: 256
+      responses:
+        "200":
+          description: Paginated list of saved items.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListItemsResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+    post:
+      operationId: save_item
+      tags: [items]
+      summary: Save a new Instagram Reel or website URL
+      description: >
+        Persists a new item locally and marks it pending for encrypted cloud
+        sync. Maps 1:1 to MCP tool `save_item`.
+      security:
+        - UserJWT: []
+        - PersonalAccessToken: ["write:items"]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveItemRequest"
+      responses:
+        "201":
+          description: Item saved.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedItemRecord"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/items/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Unique saved item identifier.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+
+    patch:
+      operationId: update_item
+      tags: [items]
+      summary: Update tags, notes, title, or read status on a saved item
+      description: >
+        Applies a partial update to an existing item and bumps its sync
+        timestamp/revision. Maps 1:1 to MCP tool `update_item`.
+      security:
+        - UserJWT: []
+        - PersonalAccessToken: ["write:items"]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateItemRequest"
+      responses:
+        "200":
+          description: Updated item record.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedItemRecord"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+    delete:
+      operationId: delete_item
+      tags: [items]
+      summary: Soft-delete a saved item
+      description: >
+        Marks an item with a soft-delete tombstone (`isDeleted: true`) so
+        offline clients and Firestore sync converge cleanly. Maps 1:1 to
+        MCP tool `delete_item`.
+      security:
+        - UserJWT: []
+        - PersonalAccessToken: ["write:items"]
+      responses:
+        "200":
+          description: Item soft-deleted.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteItemResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/sync:
+    post:
+      operationId: sync_items
+      tags: [sync]
+      summary: Perform encrypted delta sync
+      description: >
+        Exchanges encrypted AES-256-GCM envelopes changed since `since`
+        between the caller and the local API / Firestore sync relay.
+        Maps 1:1 to MCP tool `sync_items`.
+      security:
+        - UserJWT: []
+        - PersonalAccessToken: ["write:items"]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SyncRequest"
+      responses:
+        "200":
+          description: Delta sync result with updated server timestamp and changes.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SyncResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+components:
+  securitySchemes:
+    UserJWT:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Short-lived user JWT for Web PWA and Mobile clients.
+    PersonalAccessToken:
+      type: http
+      scheme: bearer
+      bearerFormat: PAT
+      description: >
+        Scoped Personal Access Token for automated clients such as the future
+        Gemini MCP server adapter (`read:items`, `write:items`).
+
+  responses:
+    BadRequest:
+      description: Invalid request parameters or payload.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Unauthorized:
+      description: Missing, expired, or invalid credentials.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Forbidden:
+      description: Authenticated caller lacks the required token scope.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    NotFound:
+      description: Requested item was not found.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Conflict:
+      description: Revision or duplicate conflict detected.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    InternalError:
+      description: Unexpected server error.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+
+  schemas:
+    ItemSourceType:
+      type: string
+      enum: ["instagram_reel", "web"]
+      description: Origin platform for a saved item.
+
+    SyncStatus:
+      type: string
+      enum: ["local_only", "pending_push", "synced", "conflict"]
+
+    SyncMetadata:
+      type: object
+      additionalProperties: false
+      required: [updatedAt, isDeleted, status]
+      properties:
+        updatedAt:
+          type: string
+          format: date-time
+        isDeleted:
+          type: boolean
+        status:
+          $ref: "#/components/schemas/SyncStatus"
+        revision:
+          type: integer
+          minimum: 1
+
+    SavedItemRecord:
+      type: object
+      additionalProperties: false
+      required: [id, url, sourceType, tags, isRead, createdAt, sync]
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        url:
+          type: string
+          format: uri
+          maxLength: 2048
+        sourceType:
+          $ref: "#/components/schemas/ItemSourceType"
+        title:
+          type: string
+          maxLength: 300
+        notes:
+          type: string
+          maxLength: 4000
+        tags:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 50
+          maxItems: 30
+        isRead:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        sync:
+          $ref: "#/components/schemas/SyncMetadata"
+
+    SaveItemRequest:
+      type: object
+      additionalProperties: false
+      required: [url, sourceType]
+      properties:
+        url:
+          type: string
+          format: uri
+          maxLength: 2048
+        sourceType:
+          $ref: "#/components/schemas/ItemSourceType"
+        title:
+          type: string
+          maxLength: 300
+        notes:
+          type: string
+          maxLength: 4000
+        tags:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 50
+          maxItems: 30
+          default: []
+        isRead:
+          type: boolean
+          default: false
+
+    UpdateItemRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        title:
+          type: string
+          maxLength: 300
+        notes:
+          type: string
+          maxLength: 4000
+        tags:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 50
+          maxItems: 30
+        isRead:
+          type: boolean
+
+    ListItemsResponse:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SavedItemRecord"
+        nextCursor:
+          type: ["string", "null"]
+
+    DeleteItemResponse:
+      type: object
+      additionalProperties: false
+      required: [id, isDeleted, updatedAt]
+      properties:
+        id:
+          type: string
+        isDeleted:
+          type: boolean
+          const: true
+        updatedAt:
+          type: string
+          format: date-time
+
+    EncryptedItemEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ciphertext, iv, authTag, updatedAt, isDeleted]
+      properties:
+        ciphertext:
+          type: string
+          minLength: 1
+          maxLength: 65536
+        iv:
+          type: string
+          minLength: 12
+          maxLength: 32
+        authTag:
+          type: string
+          minLength: 16
+          maxLength: 64
+        updatedAt:
+          type: string
+          format: date-time
+        isDeleted:
+          type: boolean
+        keyVersion:
+          type: integer
+          minimum: 1
+          maximum: 1000
+
+    SyncChange:
+      type: object
+      additionalProperties: false
+      required: [id, envelope]
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        envelope:
+          $ref: "#/components/schemas/EncryptedItemEnvelope"
+
+    SyncRequest:
+      type: object
+      additionalProperties: false
+      required: [changes]
+      properties:
+        since:
+          type: ["string", "null"]
+          format: date-time
+          description: ISO-8601 UTC timestamp cursor for delta pull.
+        changes:
+          type: array
+          items:
+            $ref: "#/components/schemas/SyncChange"
+          maxItems: 200
+
+    SyncResponse:
+      type: object
+      additionalProperties: false
+      required: [serverTime, appliedIds, changes, conflicts]
+      properties:
+        serverTime:
+          type: string
+          format: date-time
+        appliedIds:
+          type: array
+          items:
+            type: string
+        changes:
+          type: array
+          items:
+            $ref: "#/components/schemas/SyncChange"
+        conflicts:
+          type: array
+          items:
+            type: string
+
+    ErrorResponse:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              description: Stable machine-readable error code.
+            message:
+              type: string
+              description: Human-readable explanation suitable for logs or agent feedback.
+            requestId:
+              type: string
+              description: Optional correlation ID for debugging.
+            details:
+              type: object
+              additionalProperties: true

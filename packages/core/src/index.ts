@@ -4,5 +4,6 @@
  */
 
 export * from './types/item';
+export * from './apiClient';
 export * from './e2ee/cipher';
 export * from './feature-flags/flags';
