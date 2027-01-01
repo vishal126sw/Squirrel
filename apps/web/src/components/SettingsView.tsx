@@ -36,7 +36,10 @@ export function SettingsView({ geminiToken, notifications }: SettingsViewProps) 
     setTtlDraft(String(geminiToken.ttlMinutes));
   }, [geminiToken.ttlMinutes]);
 
-  const validateAndApplyToken = (raw: string, requireNonEmpty = false): boolean => {
+  const validateAndApplyToken = async (
+    raw: string,
+    requireNonEmpty = false,
+  ): Promise<boolean> => {
     const cleaned = normalizeTokenInput(raw);
     if (!cleaned) {
       if (requireNonEmpty) {
@@ -71,7 +74,15 @@ export function SettingsView({ geminiToken, notifications }: SettingsViewProps) 
       return false;
     }
 
-    geminiToken.setSecret(cleaned);
+    const res = await geminiToken.validateAndSetSecret(cleaned);
+    if (!res.ok) {
+      notifications.notify({
+        level: 'error',
+        title: 'Gemini Token Validation Failed',
+        message: res.error ?? 'Could not validate Gemini API token.',
+      });
+      return false;
+    }
     setTokenDraft(cleaned);
     return true;
   };
@@ -115,9 +126,9 @@ export function SettingsView({ geminiToken, notifications }: SettingsViewProps) 
     });
   };
 
-  const handleApply = (event?: FormEvent) => {
+  const handleApply = async (event?: FormEvent) => {
     event?.preventDefault();
-    const tokenOk = validateAndApplyToken(tokenDraft, true);
+    const tokenOk = await validateAndApplyToken(tokenDraft, true);
     if (!tokenOk) return;
     requestTimerOverride(ttlDraft);
   };
@@ -177,16 +188,20 @@ export function SettingsView({ geminiToken, notifications }: SettingsViewProps) 
             </div>
           </div>
 
-          {geminiToken.hasSecret && (
-            <span className="sq-status-pill sq-status-pill--active">
-              Expires in {formatCountdown(geminiToken.remainingSeconds)}
-            </span>
-          )}
-          {!geminiToken.hasSecret && geminiToken.wasAutoCleared && (
-            <span className="sq-status-pill sq-status-pill--cleared">
-              Token cleared
-            </span>
-          )}
+          <div className="sq-settings-badges">
+            {geminiToken.hasSecret && geminiToken.isValid && (
+              <span className="sq-status-pill sq-status-pill--active">
+                ✓ Validated
+                {!geminiToken.hideTimer &&
+                  ` · Expires in ${formatCountdown(geminiToken.remainingSeconds)}`}
+              </span>
+            )}
+            {!geminiToken.hasSecret && geminiToken.wasAutoCleared && (
+              <span className="sq-status-pill sq-status-pill--cleared">
+                Token cleared
+              </span>
+            )}
+          </div>
         </div>
 
         <form className="sq-settings-field" onSubmit={handleApply}>
@@ -200,7 +215,7 @@ export function SettingsView({ geminiToken, notifications }: SettingsViewProps) 
               autoComplete="off"
               spellCheck={false}
               className="sq-input"
-              placeholder="Paste Gemini API token (AIza…)…"
+              placeholder="Paste Gemini API token…"
               aria-label="Gemini API Token"
               value={tokenDraft}
               onChange={(e) => setTokenDraft(e.target.value)}
@@ -287,10 +302,62 @@ export function SettingsView({ geminiToken, notifications }: SettingsViewProps) 
               onChange={(e) => setTtlDraft(e.target.value)}
             />
 
-            <button type="submit" className="sq-secondary-btn">
-              Apply
+            <button
+              type="button"
+              className={`sq-icon-action-btn ${geminiToken.hideTimer ? 'sq-icon-btn--active' : ''}`}
+              title={geminiToken.hideTimer ? 'Show countdown timer' : 'Hide countdown timer'}
+              aria-label={geminiToken.hideTimer ? 'Show countdown timer' : 'Hide countdown timer'}
+              aria-pressed={geminiToken.hideTimer}
+              onClick={() => geminiToken.setHideTimer(!geminiToken.hideTimer)}
+            >
+              {geminiToken.hideTimer ? (
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                  <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                  <line x1="1" y1="1" x2="23" y2="23" />
+                </svg>
+              ) : (
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <polyline points="12 7 12 12 15 14" />
+                </svg>
+              )}
+            </button>
+
+            <button
+              type="submit"
+              className="sq-secondary-btn"
+              disabled={geminiToken.validating}
+            >
+              {geminiToken.validating ? 'Validating…' : 'Apply'}
             </button>
           </div>
+
+          {geminiToken.validationError && (
+            <div className="sq-banner-error" style={{ marginTop: '8px' }}>
+              {geminiToken.validationError}
+            </div>
+          )}
         </form>
       </section>
     </div>

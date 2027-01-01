@@ -21,6 +21,7 @@ export const copy = {
     notifications: 'Notifications',
     recycleBin: 'Recycle Bin',
     globalSearch: 'Search everything…',
+    ask: 'Ask',
   },
   entities: {
     folder: 'Stash',

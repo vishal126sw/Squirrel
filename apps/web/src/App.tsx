@@ -9,6 +9,7 @@ import {
 } from '@squirrel/core';
 import { copy } from '@squirrel/ui';
 import {
+  useAskBurrow,
   useEffectiveProperties,
   useEphemeralSecret,
   useFolderTree,
@@ -18,7 +19,9 @@ import {
   useLists,
   useNotifications,
   useTrash,
+  type AskCitation,
 } from '@squirrel/core/hooks';
+import { AskModal } from './components/AskModal';
 import { BreadcrumbBar } from './components/BreadcrumbBar';
 import { FolderWorkspace } from './components/FolderWorkspace';
 import { GlobalSearchModal } from './components/GlobalSearchModal';
@@ -63,6 +66,7 @@ export function App() {
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [globalSearchOpen, setGlobalSearchOpen] = useState<boolean>(false);
+  const [askOpen, setAskOpen] = useState<boolean>(false);
   const [pendingMove, setPendingMove] = useState<{
     itemIds: string[];
     targetParentId: string | null;
@@ -188,6 +192,34 @@ export function App() {
   const itemProps = useItemProperties(apiClient, async () => {
     await itemsState.refresh();
   });
+
+  const askState = useAskBurrow({
+    client: apiClient,
+    geminiToken,
+    activeNode,
+  });
+
+  const handleOpenAsk = () => {
+    if (!geminiToken.hasSecret || !geminiToken.isValid) {
+      notifications.notify({
+        level: 'warning',
+        title: 'Gemini API token required',
+        message: 'Gemini API token is not set. Add it to start asking:',
+        actionLabel: copy.nav.settings,
+        onAction: () => handleOpenSettings(),
+      });
+      return;
+    }
+    setAskOpen(true);
+  };
+
+  const handleNavigateCitation = (citation: AskCitation) => {
+    if (citation.entity_type === 'acorn') {
+      handleJumpToNodeId(citation.list_id ?? null);
+    } else {
+      handleJumpToNodeId(citation.id);
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -385,28 +417,40 @@ export function App() {
 
   const handleBulkDeleteNodes = async (ids: string[]) => {
     setActionError(null);
+    const idSet = new Set(ids);
+    const selectedTrail = selectedId ? tree.getBreadcrumbPath(selectedId) : [];
+    const wasSelectedAffected =
+      selectedId !== null &&
+      (idSet.has(selectedId) || selectedTrail.some((n) => idSet.has(n.id)));
+
     for (const id of ids) {
       await tree.deleteNode(id);
-      if (selectedId === id) {
-        setSelectedId(null);
-        navigateToRoute({ view: 'home' }, true);
-      }
     }
     await rootLists.refresh();
-    await itemsState.refresh();
     await trash.refresh();
+    if (wasSelectedAffected) {
+      setSelectedId(null);
+      navigateToRoute({ view: 'home' }, true);
+    } else {
+      await itemsState.refresh();
+    }
   };
 
   const handleDeleteNode = async (id: string) => {
     setActionError(null);
+    const selectedTrail = selectedId ? tree.getBreadcrumbPath(selectedId) : [];
+    const wasSelectedAffected =
+      selectedId === id || selectedTrail.some((n) => n.id === id);
+
     await tree.deleteNode(id);
     await rootLists.refresh();
-    if (selectedId === id) {
+    await trash.refresh();
+    if (wasSelectedAffected) {
       setSelectedId(null);
       navigateToRoute({ view: 'home' }, true);
+    } else {
+      await itemsState.refresh();
     }
-    await itemsState.refresh();
-    await trash.refresh();
   };
 
   const handleRestoreTrash = async (
@@ -502,6 +546,7 @@ export function App() {
           onExpandSidebar={() => setSidebarCollapsed(false)}
           onSelectAll={handleSelectAll}
           onSelectNode={handleSelectNode}
+          onOpenAsk={handleOpenAsk}
           onOpenSearch={() => setGlobalSearchOpen(true)}
         />
 
@@ -626,6 +671,15 @@ export function App() {
         onSelectCollection={(hit) => handleJumpToNodeId(hit.id)}
         onSelectAcorn={(hit) => handleJumpToNodeId(hit.list_id)}
         onSelectTrait={(hit) => handleJumpToNodeId(hit.owner_id)}
+      />
+
+      <AskModal
+        open={askOpen}
+        activeNode={activeNode}
+        geminiToken={geminiToken}
+        askState={askState}
+        onClose={() => setAskOpen(false)}
+        onNavigateCitation={handleNavigateCitation}
       />
 
       {pendingMove && (

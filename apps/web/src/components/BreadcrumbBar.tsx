@@ -8,6 +8,7 @@ export interface BreadcrumbBarProps {
   onExpandSidebar: () => void;
   onSelectAll: () => void;
   onSelectNode: (node: FolderTreeNode) => void;
+  onOpenAsk: () => void;
   onOpenSearch: () => void;
 }
 
@@ -18,6 +19,7 @@ export function BreadcrumbBar({
   onExpandSidebar,
   onSelectAll,
   onSelectNode,
+  onOpenAsk,
   onOpenSearch,
 }: BreadcrumbBarProps) {
   return (
@@ -78,6 +80,30 @@ export function BreadcrumbBar({
       </div>
 
       <div className="sq-topbar-right">
+        <button
+          type="button"
+          className="sq-ask-trigger"
+          title="Ask Gemini about your saved items"
+          aria-label={copy.nav.ask}
+          onClick={onOpenAsk}
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z" />
+            <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z" />
+          </svg>
+          <span>{copy.nav.ask}</span>
+        </button>
+
         <button
           type="button"
           className="sq-search-trigger"

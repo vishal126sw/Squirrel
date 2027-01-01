@@ -75,15 +75,17 @@ Welcome to your **Squirrel app**—a cozy, local-first home for stashing Instagr
 
 Open **Settings** via the gear icon (`⚙`) at the bottom-right of the sidebar.
 
-- **Strictly In-Memory:** Your optional **Gemini API Token** is kept **only in RAM** (React memory). It is **never** written to `localStorage`, `sessionStorage`, cookies, IndexedDB, SQLite, or Firebase. Refreshing or closing the tab clears it immediately.
-- **Auto-Clear Timer:** Defaults to `30` minutes with a live countdown (`Expires in MM:SS`). When it hits `0`, the token is wiped automatically.
+- **Strictly In-Memory:** Your optional **Gemini API Token** is validated directly against the Gemini API and kept **only in RAM** (React memory). It is **never** written to `localStorage`, `sessionStorage`, cookies, IndexedDB, SQLite, or Firebase. Refreshing or closing the tab clears it immediately.
+- **Read-Only Ask Assistant:** The **Ask** button stays visible to the left of the Search bar and uses `gemini-helium` by default. If no valid token is set, clicking **Ask** shows a warm notification linking straight to **Settings**. With a valid token, ask questions scoped to **This Collection**, **This Stash**, or **Whole App** and click citation chips to jump to any Stash, Collection, or Acorn.
 - **Safety Warnings:** Changing the timer triggers a confirmation notification in the bottom-left **Notifications** popup (and warns if set above `60` minutes).
-- **Manual Clear:** Click the trash icon at any time to wipe the token immediately.
+- **Manual Clear:** Click the trash icon in Settings or **Clear Token** inside **Ask** to wipe the token immediately.
 
 ---
 
 ## Changelog / Last Updated
 
+- **2027-01-01:** Removed the model selector from **Settings** (defaulting internally to `gemini-helium`), kept the **Ask** button permanently visible in the top bar, and added a warm dismissible notification with a clickable **Settings** link when no valid Gemini token is set.
+- **2027-01-01:** Added the read-only **Ask** assistant (`useAskBurrow.ts` & `AskModal.tsx`) with live Gemini token validation, model selector (`gemini-helium`, `gemini-3.5-flash-lite`, `gemini-4-neon`, `gemini-4-carbon`), hideable countdown timer, scope pills, and clickable citations.
 - **2027-01-01:** Added **Safe Move confirmation popup** (`/v1/moves/preview` & `/v1/moves/commit`) for Trait inheritance/collisions, **Sidebar Quick Select** mode for bulk delete and bulk drag-and-drop, and cleaned up the **Global Search** bar with multi-select scope chips.
 - **2027-01-01:** Moved **Recycle Bin** into the bottom-left sidebar to the right of **Notifications**, added double-click anywhere on the collapsed sidebar to expand, and updated documentation.
 - **2027-01-01:** Added `RunningSquirrelToggle` — the sidebar collapse/expand button now features an animated line-art squirrel that runs left when closing and runs right when opening (respecting `prefers-reduced-motion`).

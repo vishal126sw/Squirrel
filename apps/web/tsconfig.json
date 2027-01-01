@@ -14,7 +14,6 @@
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "baseUrl": ".",
     "paths": {
       "@squirrel/core": ["../../packages/core/src/index.ts"],
       "@squirrel/core/hooks": ["../../packages/core/src/hooks/index.ts"],

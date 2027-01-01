@@ -188,17 +188,24 @@ export function Sidebar({
       onDoubleClick={collapsed ? handleSquirrelToggle : undefined}
     >
       <div className="sq-sidebar-header">
-        <div
+        <button
+          type="button"
           className="sq-workspace-title"
-          onClick={collapsed ? handleSquirrelToggle : undefined}
-          title={collapsed ? `${copy.brand.name} — ${copy.nav.expandSidebar}` : undefined}
-          style={collapsed ? { cursor: 'pointer' } : undefined}
+          onClick={onSelectAll}
+          title={`${copy.brand.name} — Home`}
+          aria-label={`${copy.brand.name} — Home`}
+          style={{
+            cursor: 'pointer',
+            border: 'none',
+            background: 'transparent',
+            padding: 0,
+          }}
         >
           <span className="sq-workspace-dot">
             <AcornIcon size={14} />
           </span>
           {!collapsed && <span>{copy.brand.name}</span>}
-        </div>
+        </button>
         <RunningSquirrelToggle
           collapsed={collapsed}
           isRunning={isToggling}

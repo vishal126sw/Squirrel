@@ -21,8 +21,10 @@ export interface NotificationItem {
   blocking?: boolean;
   ackLabel?: string;
   cancelLabel?: string;
+  actionLabel?: string;
   onAck?: () => void;
   onCancel?: () => void;
+  onAction?: () => void;
 }
 
 export type AddNotificationInput = Omit<NotificationItem, 'id' | 'createdAt'>;

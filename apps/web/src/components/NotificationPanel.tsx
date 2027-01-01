@@ -75,7 +75,24 @@ export function NotificationPanel({
                   </button>
                 )}
               </div>
-              <p className="sq-notif-item-message">{activeToast.message}</p>
+              <p className="sq-notif-item-message">
+                {activeToast.message}
+                {activeToast.actionLabel && activeToast.onAction && (
+                  <>
+                    {' '}
+                    <button
+                      type="button"
+                      className="sq-ask-toast-link"
+                      onClick={() => {
+                        activeToast.onAction?.();
+                        dismiss(activeToast.id);
+                      }}
+                    >
+                      {activeToast.actionLabel}
+                    </button>
+                  </>
+                )}
+              </p>
 
               {activeToast.requiresAck && (
                 <div className="sq-notif-actions">
