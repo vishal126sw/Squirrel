@@ -7,6 +7,8 @@ import {
   type MouseEvent,
 } from 'react';
 import type { CollectionNodeType, FolderTreeNode as TreeNode } from '@squirrel/core';
+import { copy } from '@squirrel/ui';
+import { FolderLineIcon, ListLineIcon } from './Icons';
 
 export interface FolderTreeNodeProps {
   node: TreeNode;
@@ -247,7 +249,7 @@ export function FolderTreeNode({
           </button>
 
           <span className="sq-tree-icon" aria-hidden="true">
-            {isFolder ? (expanded ? '📂' : '📁') : '📑'}
+            {isFolder ? <FolderLineIcon size={14} /> : <ListLineIcon size={14} />}
           </span>
 
           <span className="sq-tree-name" title={node.name}>
@@ -267,7 +269,7 @@ export function FolderTreeNode({
                 <button
                   type="button"
                   className="sq-icon-btn"
-                  title="New subfolder"
+                  title={copy.actions.newSubfolder}
                   onClick={(e) => handleStartCreate(e, 'folder')}
                 >
                   +📁
@@ -275,7 +277,7 @@ export function FolderTreeNode({
                 <button
                   type="button"
                   className="sq-icon-btn"
-                  title="New list inside folder"
+                  title={copy.actions.newList}
                   onClick={(e) => handleStartCreate(e, 'list')}
                 >
                   +📑

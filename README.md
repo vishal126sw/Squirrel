@@ -2,7 +2,9 @@
 
 Self-hosted, local-first **"Save-It-Later"** application for capturing and organizing **Instagram Reels** and **website URLs** across **Web (PWA)** and **Mobile**. Hosted locally on Windows via Docker, with **Firebase (Auth + Firestore)** for authenticated cloud sync.
 
-> **Status:** Step 1 complete — monorepo scaffold and repository hygiene only. No application logic, Docker configurations, or Firebase security rules have been added yet.
+> **Status:** Step 11 complete — Cozy Editorial / Stationery Web UI (`apps/web`), FastAPI + SQLite backend (`apps/api`), inheritable Traits, and strict repository hygiene.
+>
+> **Read Before You Use:** Start with the [**Squirrel User Guide (`docs/USER_GUIDE.md`)**](docs/USER_GUIDE.md) for the Squirrel & Nuts glossary, organizing tips, Traits inheritance rules, and ephemeral token security notes. Any PR changing UI, terminology, or workflows **must** update `docs/USER_GUIDE.md`.
 
 ## Monorepo Layout
 

@@ -1,34 +1,33 @@
 /**
- * Squirrel — Mobile & Cross-Platform Design Tokens
+ * Squirrel — Mobile & Cross-Platform Design Tokens (Acorn & Paper)
  *
  * Mirror of `tokens.css` for React Native / mobile clients.
- * UX designers can update these token values without touching app logic.
  */
 
 export const theme = {
   colors: {
-    bg: '#ffffff',
-    sidebarBg: '#f7f7f5',
-    surface: '#ffffff',
-    surfaceSubtle: '#fbfbfa',
-    surfaceHover: '#efefec',
-    surfaceActive: '#e8e8e4',
-    border: '#e6e6e2',
-    borderStrong: '#d3d3cd',
-    textPrimary: '#37352f',
-    textSecondary: '#6b6a65',
-    textMuted: '#9b9a95',
-    accent: '#2383e2',
-    accentHover: '#1a6ec4',
-    accentSoft: '#e7f3fe',
-    danger: '#eb5757',
-    dangerSoft: '#fdecec',
-    success: '#0f7b6c',
-    successSoft: '#e6f4f1',
-    reel: '#c4327a',
-    reelSoft: '#fcebf3',
-    web: '#2383e2',
-    webSoft: '#e7f3fe',
+    bgCanvas: '#faf7f2',
+    bgSidebar: '#f3ede2',
+    bgSurface: '#fdfbf7',
+    bgHover: '#eae1d3',
+    border: '#e4dac9',
+    borderStrong: '#d4c6b0',
+    textPrimary: '#2c221e',
+    textSecondary: '#7a6b61',
+    textMuted: '#9c8c80',
+    accent: '#b36234',
+    accentHover: '#9a5128',
+    accentSoft: '#f3e4d8',
+    danger: '#a63d2f',
+    dangerSoft: '#f7e6e3',
+    success: '#4a6b52',
+    successSoft: '#e6eee7',
+    warning: '#9c6b1f',
+    warningSoft: '#f8eed9',
+    reel: '#8f3f4e',
+    reelSoft: '#f4e5e8',
+    web: '#4d6473',
+    webSoft: '#e6edf2',
   },
   spacing: {
     xs: 4,
@@ -39,13 +38,14 @@ export const theme = {
     xxl: 32,
   },
   radii: {
-    sm: 4,
-    md: 6,
+    sm: 6,
+    md: 8,
     lg: 10,
     full: 9999,
   },
   typography: {
     fontFamily: {
+      serif: 'Georgia',
       sans: 'System',
       mono: 'monospace',
     },
@@ -54,10 +54,10 @@ export const theme = {
       sm: 14,
       md: 15,
       lg: 20,
-      xl: 26,
+      xl: 28,
     },
     lineHeight: {
-      base: 22,
+      base: 24,
     },
   },
 } as const;

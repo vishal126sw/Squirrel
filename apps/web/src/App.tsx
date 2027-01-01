@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createSquirrelApiClient, type FolderTreeNode } from '@squirrel/core';
+import { copy } from '@squirrel/ui';
 import {
   useEffectiveProperties,
   useEphemeralSecret,
@@ -391,9 +392,9 @@ export function App() {
                   <div className="sq-page-header">
                     <div>
                       <h1 className="sq-page-title">📑 {activeNode.name}</h1>
-                      <p className="sq-page-subtitle">
+                      <p className="sq-page-subtitle sq-tabular">
                         {activeNode.description ||
-                          `${activeNode.item_count} saved item(s) in this list`}
+                          `${activeNode.item_count} ${copy.entities.itemPlural.toLowerCase()} in this ${copy.entities.list.toLowerCase()}`}
                       </p>
                     </div>
                   </div>

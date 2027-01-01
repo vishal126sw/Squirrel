@@ -1,4 +1,5 @@
 import type { FolderTreeNode } from '@squirrel/core';
+import { copy } from '@squirrel/ui';
 
 export interface BreadcrumbBarProps {
   sidebarCollapsed: boolean;
@@ -51,7 +52,7 @@ export function BreadcrumbBar({
           className={`sq-crumb-btn ${path.length === 0 ? 'sq-crumb-btn--current' : ''}`}
           onClick={onSelectAll}
         >
-          All Saved
+          {copy.nav.allSaved}
         </button>
 
         {path.map((segment, index) => {

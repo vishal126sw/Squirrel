@@ -1,3 +1,5 @@
+import { copy } from '@squirrel/ui';
+
 export interface InheritPromptModalProps {
   parentName: string;
   childName: string;
@@ -15,22 +17,30 @@ export function InheritPromptModal({
   onConfirm,
   onCancel,
 }: InheritPromptModalProps) {
+  const childLabel =
+    childType === 'folder'
+      ? copy.entities.subfolder.toLowerCase()
+      : copy.entities.list.toLowerCase();
+
   return (
     <div className="sq-modal-backdrop" role="presentation" onClick={onCancel}>
       <div
         className="sq-modal-card"
         role="dialog"
         aria-modal="true"
-        aria-label="Inherit properties"
+        aria-label={copy.inheritance.title(parentName)}
         onClick={(e) => e.stopPropagation()}
       >
         <h3 className="sq-settings-card-title">
-          Inherit properties from &ldquo;{parentName}&rdquo;?
+          {copy.inheritance.title(parentName)}
         </h3>
         <p className="sq-settings-card-desc">
-          &ldquo;{parentName}&rdquo; has <strong>{propertyCount}</strong> active{' '}
-          {propertyCount === 1 ? 'property' : 'properties'}. Should the new {childType}{' '}
-          <strong>&ldquo;{childName}&rdquo;</strong> inherit them automatically?
+          {copy.inheritance.description(
+            parentName,
+            propertyCount,
+            childLabel,
+            childName,
+          )}
         </p>
         <div className="sq-modal-actions">
           <button
@@ -38,21 +48,21 @@ export function InheritPromptModal({
             className="sq-primary-btn"
             onClick={() => onConfirm(true)}
           >
-            Yes, inherit properties
+            {copy.inheritance.confirmYes}
           </button>
           <button
             type="button"
             className="sq-secondary-btn"
             onClick={() => onConfirm(false)}
           >
-            No, start fresh
+            {copy.inheritance.confirmNo}
           </button>
           <button
             type="button"
             className="sq-icon-btn"
             onClick={onCancel}
           >
-            Cancel
+            {copy.actions.cancel}
           </button>
         </div>
       </div>

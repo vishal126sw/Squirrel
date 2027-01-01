@@ -1,12 +1,16 @@
+import { useState } from 'react';
 import {
   detectUrlPlatform,
   type EffectiveProperty,
   type ItemSourceType,
   type SavedItemRecord,
 } from '@squirrel/core';
+import { copy } from '@squirrel/ui';
+import { AcornIcon } from './Icons';
 import { SavedItemCard } from './SavedItemCard';
 
 export type SourceFilter = 'all' | ItemSourceType;
+export type ItemsViewMode = 'table' | 'cards';
 
 export interface SavedItemsViewProps {
   items: SavedItemRecord[];
@@ -156,6 +160,24 @@ export function SavedItemsView({
   onDeleteItem,
   onSetPropertyValue,
 }: SavedItemsViewProps) {
+  const [viewMode, setViewMode] = useState<ItemsViewMode>(() => {
+    try {
+      const saved = window.localStorage.getItem('squirrel.viewMode');
+      return saved === 'table' ? 'table' : 'cards';
+    } catch {
+      return 'cards';
+    }
+  });
+
+  const handleViewChange = (mode: ItemsViewMode) => {
+    setViewMode(mode);
+    try {
+      window.localStorage.setItem('squirrel.viewMode', mode);
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
   return (
     <section style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
       <div className="sq-filter-bar">
@@ -185,27 +207,122 @@ export function SavedItemsView({
           </button>
         </div>
 
-        <input
-          type="search"
-          className="sq-input"
-          style={{ maxWidth: '260px' }}
-          placeholder="Search saved links…"
-          value={searchQuery}
-          onChange={(e) => onChangeSearchQuery(e.target.value)}
-        />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+          <input
+            type="search"
+            className="sq-input"
+            style={{ maxWidth: '220px' }}
+            placeholder={copy.placeholders.search}
+            value={searchQuery}
+            onChange={(e) => onChangeSearchQuery(e.target.value)}
+          />
+          <div className="sq-view-toggle" role="group" aria-label="View layout">
+            <button
+              type="button"
+              className={`sq-view-toggle-btn ${viewMode === 'table' ? 'sq-view-toggle-btn--active' : ''}`}
+              onClick={() => handleViewChange('table')}
+            >
+              {copy.actions.tableView}
+            </button>
+            <button
+              type="button"
+              className={`sq-view-toggle-btn ${viewMode === 'cards' ? 'sq-view-toggle-btn--active' : ''}`}
+              onClick={() => handleViewChange('cards')}
+            >
+              {copy.actions.cardView}
+            </button>
+          </div>
+        </div>
       </div>
 
       {loading ? (
-        <div className="sq-empty">
-          <p className="sq-empty-hint">Loading saved items…</p>
+        <div className="sq-empty-editorial">
+          <p className="sq-empty-hint">{copy.nav.loading}</p>
         </div>
       ) : items.length === 0 ? (
-        <div className="sq-empty">
-          <p className="sq-empty-title">Nothing saved here yet</p>
-          <p className="sq-empty-hint">{emptyHint}</p>
+        <div className="sq-empty-editorial">
+          <AcornIcon size={28} className="sq-empty-editorial-icon" />
+          <p className="sq-empty-title">{copy.empty.itemsTitle}</p>
+          <p className="sq-empty-hint">{emptyHint || copy.empty.itemsHint}</p>
+        </div>
+      ) : viewMode === 'table' ? (
+        <div className="sq-table-wrap">
+          <table className="sq-table">
+            <thead>
+              <tr>
+                <th>{copy.entities.item}</th>
+                <th>Source</th>
+                {effectiveProperties.map((prop) => (
+                  <th key={prop.id} title={prop.inherited ? `Inherited from ${prop.source_name}` : prop.label}>
+                    {prop.label}
+                    {prop.inherited && (
+                      <span className="sq-table-inherited-dot">· {prop.source_name}</span>
+                    )}
+                  </th>
+                ))}
+                <th style={{ width: '96px' }}>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((item) => {
+                const platform = detectUrlPlatform(item.url);
+                const isReel = item.source_type === 'instagram_reel';
+                return (
+                  <tr key={item.id}>
+                    <td>
+                      <button
+                        type="button"
+                        className="sq-item-title-btn"
+                        onClick={() => window.open(item.url, '_blank', 'noopener,noreferrer')}
+                      >
+                        {formatDisplayTitle(item)}
+                      </button>
+                      <div className="sq-item-url" style={{ maxWidth: '280px' }} title={item.url}>
+                        {item.url}
+                      </div>
+                    </td>
+                    <td>
+                      <span
+                        className={`sq-source-pill ${isReel ? 'sq-source-pill--reel' : 'sq-source-pill--web'}`}
+                      >
+                        {platform.siteLabel}
+                      </span>
+                    </td>
+                    {effectiveProperties.map((prop) => (
+                      <td key={prop.id}>
+                        {onSetPropertyValue
+                          ? renderPropertyInput(item, prop, onSetPropertyValue)
+                          : String(item.properties?.[prop.id] ?? '')}
+                      </td>
+                    ))}
+                    <td>
+                      <div style={{ display: 'inline-flex', gap: '4px' }}>
+                        <button
+                          type="button"
+                          className="sq-icon-btn"
+                          title={item.is_read ? copy.actions.markUnread : copy.actions.markRead}
+                          onClick={() => void onToggleRead(item.id, !item.is_read)}
+                        >
+                          {item.is_read ? '↺' : '✓'}
+                        </button>
+                        <button
+                          type="button"
+                          className="sq-icon-btn sq-icon-btn--danger"
+                          title={copy.actions.delete}
+                          onClick={() => void onDeleteItem(item.id)}
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       ) : (
-        <div className="sq-item-list">
+        <div className="sq-card-grid">
           {items.map((item) => {
             const platform = detectUrlPlatform(item.url);
             const propertiesSlot =

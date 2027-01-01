@@ -4,6 +4,7 @@ import {
   type FolderTreeNode,
   type SaveItemRequest,
 } from '@squirrel/core';
+import { copy } from '@squirrel/ui';
 
 export interface QuickAddBarProps {
   /** When inside a list, items save directly into it. */
@@ -122,7 +123,7 @@ export function QuickAddBar({
           className="sq-primary-btn"
           disabled={submitting || !url.trim()}
         >
-          {submitting ? 'Saving…' : 'Save Link'}
+          {submitting ? copy.actions.saving : copy.actions.stashIt}
         </button>
       </div>
 

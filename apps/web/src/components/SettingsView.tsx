@@ -133,7 +133,7 @@ export function SettingsView({ geminiToken, notifications }: SettingsViewProps) 
         <div>
           <h1 className="sq-page-title">Settings</h1>
           <p className="sq-page-subtitle">
-            Local-only workspace configuration.
+            Local-only app configuration.
           </p>
         </div>
       </div>

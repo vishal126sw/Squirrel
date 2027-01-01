@@ -1,7 +1,9 @@
 import { useState, type DragEvent, type FormEvent } from 'react';
 import type { CollectionNodeType, FolderTreeNode as TreeNode } from '@squirrel/core';
 import type { UseNotificationsResult } from '@squirrel/core/hooks';
+import { copy } from '@squirrel/ui';
 import { FolderTreeNode } from './FolderTreeNode';
+import { AcornIcon } from './Icons';
 import { NotificationPanel } from './NotificationPanel';
 
 export interface SidebarProps {
@@ -99,11 +101,13 @@ export function Sidebar({
           <button
             type="button"
             className="sq-settings-btn"
-            title="Squirrel — Expand sidebar"
-            aria-label="Expand sidebar"
+            title={`${copy.brand.name} — ${copy.nav.expandSidebar}`}
+            aria-label={copy.nav.expandSidebar}
             onClick={onToggleCollapse}
           >
-            <span className="sq-workspace-dot">S</span>
+            <span className="sq-workspace-dot">
+              <AcornIcon size={14} />
+            </span>
           </button>
           <button
             type="button"
@@ -131,8 +135,8 @@ export function Sidebar({
           <button
             type="button"
             className={`sq-settings-btn ${!settingsOpen && selectedId === null ? 'sq-settings-btn--active' : ''}`}
-            title="All Saved"
-            aria-label="All Saved"
+            title={copy.nav.allSaved}
+            aria-label={copy.nav.allSaved}
             onClick={onSelectAll}
           >
             🗂️
@@ -155,11 +159,13 @@ export function Sidebar({
   }
 
   return (
-    <aside className="sq-sidebar" aria-label="Workspace sidebar">
+    <aside className="sq-sidebar" aria-label={`${copy.brand.workspace} sidebar`}>
       <div className="sq-sidebar-header">
         <div className="sq-workspace-title">
-          <span className="sq-workspace-dot">S</span>
-          <span>Squirrel</span>
+          <span className="sq-workspace-dot">
+            <AcornIcon size={14} />
+          </span>
+          <span>{copy.brand.name}</span>
         </div>
         <button
           type="button"
@@ -195,7 +201,7 @@ export function Sidebar({
             setDraftName('');
           }}
         >
-          + New Folder
+          {copy.actions.newFolder}
         </button>
         <button
           type="button"
@@ -205,7 +211,7 @@ export function Sidebar({
             setDraftName('');
           }}
         >
-          + New List
+          {copy.actions.newList}
         </button>
       </div>
 
@@ -216,7 +222,9 @@ export function Sidebar({
             type="text"
             className="sq-inline-input"
             placeholder={
-              creatingRootType === 'folder' ? 'Root folder name…' : 'Root list name…'
+              creatingRootType === 'folder'
+                ? copy.placeholders.folderName
+                : copy.placeholders.listName
             }
             value={draftName}
             disabled={submitting}
@@ -253,16 +261,16 @@ export function Sidebar({
           }}
         >
           <span className="sq-tree-icon" aria-hidden="true">
-            🗂️
+            <AcornIcon size={14} />
           </span>
-          <span className="sq-tree-name">All Saved</span>
+          <span className="sq-tree-name">{copy.nav.allSaved}</span>
         </div>
 
-        <div className="sq-tree-section-label">Folders &amp; Lists</div>
+        <div className="sq-tree-section-label">{copy.nav.sectionLabel}</div>
 
         {loading && nodes.length === 0 ? (
           <div className="sq-tree-row" style={{ cursor: 'default' }}>
-            <span className="sq-tree-name">Loading workspace…</span>
+            <span className="sq-tree-name">{copy.nav.loading}</span>
           </div>
         ) : (
           nodes.map((node) => (

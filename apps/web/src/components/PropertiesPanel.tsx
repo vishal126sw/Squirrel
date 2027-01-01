@@ -3,6 +3,7 @@ import type {
   EffectiveProperty,
   PropertyType,
 } from '@squirrel/core';
+import { copy } from '@squirrel/ui';
 
 export interface PropertiesPanelProps {
   ownerName: string;
@@ -66,14 +67,14 @@ export function PropertiesPanel({
   };
 
   return (
-    <section className="sq-props-bar" aria-label="Custom properties">
+    <section className="sq-props-bar" aria-label={copy.entities.propertyPlural}>
       <div className="sq-props-bar-header">
         <button
           type="button"
           className="sq-secondary-btn"
           onClick={() => setOpen((prev) => !prev)}
         >
-          {open ? 'Hide Properties' : `Properties (${properties.length})`}
+          {open ? copy.actions.hideTraits : copy.actions.showTraits(properties.length)}
         </button>
 
         {open && !adding && (
@@ -83,7 +84,7 @@ export function PropertiesPanel({
             style={{ flex: '0 0 auto', padding: '5px 10px' }}
             onClick={() => setAdding(true)}
           >
-            + Add Property
+            {copy.actions.addTrait}
           </button>
         )}
       </div>
@@ -94,7 +95,11 @@ export function PropertiesPanel({
             <div className="sq-node-card-meta">Loading schema for {ownerName}…</div>
           ) : properties.length === 0 ? (
             <div className="sq-node-card-meta">
-              No custom properties on this {ownerType} yet. Click + Add Property to define one.
+              {copy.empty.traitsHint(
+                ownerType === 'folder'
+                  ? copy.entities.folder.toLowerCase()
+                  : copy.entities.list.toLowerCase(),
+              )}
             </div>
           ) : (
             <div className="sq-props-list">

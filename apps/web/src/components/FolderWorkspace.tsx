@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import type { CollectionNodeType, FolderTreeNode } from '@squirrel/core';
+import { copy } from '@squirrel/ui';
+import { AcornIcon, FolderLineIcon, ListLineIcon } from './Icons';
 
 export interface FolderWorkspaceProps {
   /** Null when viewing "All Saved" root; otherwise the active folder node. */
@@ -50,12 +52,20 @@ export function FolderWorkspace({
       <div className="sq-page-header">
         <div>
           <h1 className="sq-page-title">
-            {folder ? `📂 ${folder.name}` : '🗂️ All Saved'}
+            {folder ? (
+              <>
+                <FolderLineIcon size={22} /> {folder.name}
+              </>
+            ) : (
+              <>
+                <AcornIcon size={22} /> {copy.nav.allSaved}
+              </>
+            )}
           </h1>
-          <p className="sq-page-subtitle">
+          <p className="sq-page-subtitle sq-tabular">
             {folder
-              ? `${subfolders.length} subfolder(s) · ${lists.length} list(s) · ${folder.item_count} saved item(s) in branch`
-              : 'Browse your root folders, lists, or search every saved Reel and URL.'}
+              ? `${subfolders.length} ${copy.entities.subfolderPlural.toLowerCase()} · ${lists.length} ${copy.entities.listPlural.toLowerCase()} · ${folder.item_count} ${copy.entities.itemPlural.toLowerCase()}`
+              : 'Browse your stashes, collections, or search every saved acorn.'}
           </p>
         </div>
 
@@ -68,7 +78,7 @@ export function FolderWorkspace({
               setDraftName('');
             }}
           >
-            + New Subfolder
+            {copy.actions.newSubfolder}
           </button>
           <button
             type="button"
@@ -78,7 +88,7 @@ export function FolderWorkspace({
               setDraftName('');
             }}
           >
-            + New List
+            {copy.actions.newList}
           </button>
           {folder && (
             <button
@@ -88,7 +98,7 @@ export function FolderWorkspace({
               }`}
               onClick={onToggleBranchItems}
             >
-              {showBranchItems ? 'Hide branch items' : 'View all saved items in branch'}
+              {showBranchItems ? copy.actions.hideBranchItems : copy.actions.viewBranchItems}
             </button>
           )}
         </div>
@@ -102,8 +112,8 @@ export function FolderWorkspace({
             className="sq-input"
             placeholder={
               creatingType === 'folder'
-                ? 'New subfolder name…'
-                : 'New list name…'
+                ? copy.placeholders.subfolderName
+                : copy.placeholders.listName
             }
             value={draftName}
             disabled={submitting}
@@ -130,18 +140,17 @@ export function FolderWorkspace({
       )}
 
       {childNodes.length === 0 ? (
-        <div className="sq-empty">
-          <p className="sq-empty-title">This folder is empty</p>
-          <p className="sq-empty-hint">
-            No lists here yet. Create a list or paste a URL above to get started.
-          </p>
+        <div className="sq-empty-editorial">
+          <AcornIcon size={28} className="sq-empty-editorial-icon" />
+          <p className="sq-empty-title">{copy.empty.folderTitle}</p>
+          <p className="sq-empty-hint">{copy.empty.folderHint}</p>
         </div>
       ) : (
         <>
           {subfolders.length > 0 && (
             <div>
               <div className="sq-section-heading">
-                <h2 className="sq-section-title">Subfolders</h2>
+                <h2 className="sq-section-title">{copy.entities.subfolderPlural}</h2>
               </div>
               <div className="sq-node-grid" style={{ marginTop: 'var(--space-2)' }}>
                 {subfolders.map((sub) => (
@@ -152,11 +161,13 @@ export function FolderWorkspace({
                     onClick={() => onSelectNode(sub)}
                   >
                     <div className="sq-node-card-top">
-                      <span className="sq-node-card-title">📂 {sub.name}</span>
+                      <span className="sq-node-card-title" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                        <FolderLineIcon size={14} /> {sub.name}
+                      </span>
                       <span className="sq-tree-badge">{sub.item_count}</span>
                     </div>
-                    <span className="sq-node-card-meta">
-                      {sub.children.length} item(s) inside
+                    <span className="sq-node-card-meta sq-tabular">
+                      {sub.children.length} inside
                     </span>
                   </button>
                 ))}
@@ -167,7 +178,7 @@ export function FolderWorkspace({
           {lists.length > 0 && (
             <div>
               <div className="sq-section-heading">
-                <h2 className="sq-section-title">Lists</h2>
+                <h2 className="sq-section-title">{copy.entities.listPlural}</h2>
               </div>
               <div className="sq-node-grid" style={{ marginTop: 'var(--space-2)' }}>
                 {lists.map((list) => (
@@ -178,11 +189,13 @@ export function FolderWorkspace({
                     onClick={() => onSelectNode(list)}
                   >
                     <div className="sq-node-card-top">
-                      <span className="sq-node-card-title">📑 {list.name}</span>
+                      <span className="sq-node-card-title" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                        <ListLineIcon size={14} /> {list.name}
+                      </span>
                       <span className="sq-tree-badge">{list.item_count}</span>
                     </div>
                     <span className="sq-node-card-meta">
-                      {list.description || 'Open saved links & Reels'}
+                      {list.description || `Open saved ${copy.entities.itemPlural.toLowerCase()}`}
                     </span>
                   </button>
                 ))}

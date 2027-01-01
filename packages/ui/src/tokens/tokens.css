@@ -1,43 +1,51 @@
 /* ============================================================================
- * Squirrel — Web Design Tokens (Notion-Inspired CSS Custom Properties)
+ * Squirrel — Acorn & Paper Design Tokens (Cozy Editorial / Stationery)
  *
  * UX handoff boundary: update these variables to restyle the entire Web PWA
  * without modifying headless logic in packages/core/ or React behavior.
  * ============================================================================ */
 
 :root {
-  /* Surfaces & Backgrounds */
-  --color-bg: #ffffff;
-  --color-sidebar-bg: #f7f7f5;
-  --color-surface: #ffffff;
-  --color-surface-subtle: #fbfbfa;
-  --color-surface-hover: #efefec;
-  --color-surface-active: #e8e8e4;
+  /* Acorn & Paper Palette */
+  --color-bg-canvas: #faf7f2;
+  --color-bg-sidebar: #f3ede2;
+  --color-bg-surface: #fdfbf7;
+  --color-bg-hover: #eae1d3;
+  --color-border: #e4dac9;
+  --color-border-strong: #d4c6b0;
 
-  /* Borders & Dividers */
-  --color-border: #e6e6e2;
-  --color-border-strong: #d3d3cd;
+  --color-text-primary: #2c221e;
+  --color-text-secondary: #7a6b61;
+  --color-text-muted: #9c8c80;
 
-  /* Typography */
-  --color-text-primary: #37352f;
-  --color-text-secondary: #6b6a65;
-  --color-text-muted: #9b9a95;
+  --color-accent: #b36234;
+  --color-accent-hover: #9a5128;
+  --color-accent-soft: #f3e4d8;
 
-  /* Brand & Semantic Accents */
-  --color-accent: #2383e2;
-  --color-accent-hover: #1a6ec4;
-  --color-accent-soft: #e7f3fe;
-  --color-danger: #eb5757;
-  --color-danger-soft: #fdecec;
-  --color-success: #0f7b6c;
-  --color-success-soft: #e6f4f1;
-  --color-reel: #c4327a;
-  --color-reel-soft: #fcebf3;
-  --color-web: #2383e2;
-  --color-web-soft: #e7f3fe;
+  --color-danger: #a63d2f;
+  --color-danger-soft: #f7e6e3;
+
+  --color-success: #4a6b52;
+  --color-success-soft: #e6eee7;
+
+  --color-warning: #9c6b1f;
+  --color-warning-soft: #f8eed9;
+
+  --color-reel: #8f3f4e;
+  --color-reel-soft: #f4e5e8;
+  --color-web: #4d6473;
+  --color-web-soft: #e6edf2;
+
+  /* Compatibility Aliases (existing component CSS) */
+  --color-bg: var(--color-bg-canvas);
+  --color-sidebar-bg: var(--color-bg-sidebar);
+  --color-surface: var(--color-bg-surface);
+  --color-surface-subtle: #f7f2e9;
+  --color-surface-hover: var(--color-bg-hover);
+  --color-surface-active: #e5dac9;
 
   /* Layout */
-  --sidebar-width: 260px;
+  --sidebar-width: 264px;
 
   /* Spacing (4px base scale) */
   --space-1: 0.25rem;
@@ -48,23 +56,25 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
 
-  /* Border Radii */
-  --radius-sm: 4px;
-  --radius-md: 6px;
+  /* Crisp Stationery Radii */
+  --radius-sm: 6px;
+  --radius-md: 8px;
   --radius-lg: 10px;
   --radius-full: 9999px;
 
-  /* Typography Scale */
-  --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  /* Editorial Typography */
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-md: 0.9375rem;
   --text-lg: 1.25rem;
-  --text-xl: 1.625rem;
-  --line-height-base: 1.5;
+  --text-xl: 1.85rem;
+  --line-height-base: 1.55;
 
-  /* Shadows */
-  --shadow-sm: 0 1px 2px rgba(15, 15, 15, 0.05);
-  --shadow-md: 0 4px 12px rgba(15, 15, 15, 0.08);
+  /* Warm Paper Shadows (popovers & modals only) */
+  --shadow-sm: none;
+  --shadow-md: 0 4px 16px rgba(44, 34, 30, 0.06);
 }
