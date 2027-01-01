@@ -368,6 +368,17 @@ export function SettingsView({
       </section>
 
       <KeyboardShortcutsSection shortcuts={shortcuts} />
+
+      <div
+        className="sq-tabular"
+        style={{
+          marginTop: '12px',
+          fontSize: '12px',
+          color: 'var(--color-text-secondary)',
+        }}
+      >
+        Version {__APP_VERSION__}
+      </div>
     </div>
   );
 }

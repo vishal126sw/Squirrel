@@ -5,6 +5,8 @@ Self-hosted, local-first **"Save-It-Later"** application for capturing and organ
 > **Status:** Step 11 complete — Cozy Editorial / Stationery Web UI (`apps/web`), FastAPI + SQLite backend (`apps/api`), inheritable Traits, and strict repository hygiene.
 >
 > **Read Before You Use:** Start with the [**Squirrel User Guide (`docs/USER_GUIDE.md`)**](docs/USER_GUIDE.md) for the Squirrel & Nuts glossary, organizing tips, Traits inheritance rules, and ephemeral token security notes. Any PR changing UI, terminology, or workflows **must** update `docs/USER_GUIDE.md`.
+>
+> **Releases:** On every release, bump the root [`VERSION`](VERSION) file and add a corresponding entry to [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Monorepo Layout
 
