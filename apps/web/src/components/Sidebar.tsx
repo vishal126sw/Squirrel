@@ -1,7 +1,7 @@
-import { useState, type DragEvent, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type DragEvent, type FormEvent } from 'react';
 import type { CollectionNodeType, FolderTreeNode as TreeNode } from '@squirrel/core';
 import type { UseNotificationsResult } from '@squirrel/core/hooks';
-import { copy } from '@squirrel/ui';
+import { copy, RunningSquirrelToggle } from '@squirrel/ui';
 import { FolderTreeNode } from './FolderTreeNode';
 import { AcornIcon } from './Icons';
 import { NotificationPanel } from './NotificationPanel';
@@ -26,6 +26,7 @@ export interface SidebarProps {
     name: string,
   ) => Promise<void>;
   onRenameNode: (id: string, name: string) => Promise<void>;
+  onSetNodeIcon: (id: string, iconToken: string | null) => Promise<void>;
   onMoveNode: (id: string, parentId: string | null) => Promise<void>;
   onDeleteNode: (id: string) => Promise<void>;
 }
@@ -46,6 +47,7 @@ export function Sidebar({
   onOpenSettings,
   onCreateNode,
   onRenameNode,
+  onSetNodeIcon,
   onMoveNode,
   onDeleteNode,
 }: SidebarProps) {
@@ -55,6 +57,45 @@ export function Sidebar({
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [rootDropActive, setRootDropActive] = useState<boolean>(false);
+  const rootFormRef = useRef<HTMLFormElement | null>(null);
+  const [isToggling, setIsToggling] = useState<boolean>(false);
+  const toggleTimerRef = useRef<number | null>(null);
+
+  const handleSquirrelToggle = () => {
+    setIsToggling(true);
+    if (toggleTimerRef.current !== null) {
+      window.clearTimeout(toggleTimerRef.current);
+    }
+    toggleTimerRef.current = window.setTimeout(() => {
+      setIsToggling(false);
+      toggleTimerRef.current = null;
+    }, 420);
+    onToggleCollapse();
+  };
+
+  useEffect(() => {
+    return () => {
+      if (toggleTimerRef.current !== null) {
+        window.clearTimeout(toggleTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!creatingRootType) return;
+    const handleOutside = (event: MouseEvent) => {
+      if (rootFormRef.current && !rootFormRef.current.contains(event.target as Node)) {
+        setCreatingRootType(null);
+      }
+    };
+    const id = window.setTimeout(() => {
+      window.addEventListener('mousedown', handleOutside);
+    }, 0);
+    return () => {
+      window.clearTimeout(id);
+      window.removeEventListener('mousedown', handleOutside);
+    };
+  }, [creatingRootType]);
 
   const handleRootSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -109,29 +150,11 @@ export function Sidebar({
               <AcornIcon size={14} />
             </span>
           </button>
-          <button
-            type="button"
-            className="sq-settings-btn"
-            title="Expand sidebar"
-            aria-label="Expand sidebar"
-            onClick={onToggleCollapse}
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="3" y="3" width="18" height="18" rx="2" />
-              <line x1="9" y1="3" x2="9" y2="21" />
-              <path d="m14 9 3 3-3 3" />
-            </svg>
-          </button>
+          <RunningSquirrelToggle
+            collapsed={collapsed}
+            isRunning={isToggling}
+            onToggle={handleSquirrelToggle}
+          />
           <button
             type="button"
             className={`sq-settings-btn ${!settingsOpen && selectedId === null ? 'sq-settings-btn--active' : ''}`}
@@ -139,7 +162,7 @@ export function Sidebar({
             aria-label={copy.nav.allSaved}
             onClick={onSelectAll}
           >
-            🗂️
+            <AcornIcon size={16} />
           </button>
         </div>
         <div className="sq-rail-bottom">
@@ -151,7 +174,7 @@ export function Sidebar({
             aria-label="Open Settings"
             onClick={onOpenSettings}
           >
-            ⚙
+            <span className="sq-gear-icon" aria-hidden="true">⚙</span>
           </button>
         </div>
       </aside>
@@ -167,29 +190,11 @@ export function Sidebar({
           </span>
           <span>{copy.brand.name}</span>
         </div>
-        <button
-          type="button"
-          className="sq-icon-btn"
-          title="Collapse sidebar"
-          aria-label="Collapse sidebar"
-          onClick={onToggleCollapse}
-        >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <rect x="3" y="3" width="18" height="18" rx="2" />
-            <line x1="9" y1="3" x2="9" y2="21" />
-            <path d="m16 15-3-3 3-3" />
-          </svg>
-        </button>
+        <RunningSquirrelToggle
+          collapsed={collapsed}
+          isRunning={isToggling}
+          onToggle={handleSquirrelToggle}
+        />
       </div>
 
       <div className="sq-sidebar-actions">
@@ -216,7 +221,7 @@ export function Sidebar({
       </div>
 
       {creatingRootType && (
-        <form className="sq-inline-form" onSubmit={handleRootSubmit}>
+        <form ref={rootFormRef} className="sq-inline-form" onSubmit={handleRootSubmit}>
           <input
             autoFocus
             type="text"
@@ -240,7 +245,19 @@ export function Sidebar({
             className="sq-icon-btn"
             disabled={submitting || !draftName.trim()}
           >
-            Add
+            {copy.actions.add}
+          </button>
+          <button
+            type="button"
+            className="sq-icon-btn"
+            title={copy.actions.cancel}
+            aria-label={copy.actions.cancel}
+            onClick={() => {
+              setCreatingRootType(null);
+              setDraftName('');
+            }}
+          >
+            ✕
           </button>
         </form>
       )}
@@ -288,6 +305,7 @@ export function Sidebar({
                 onCreateNode(parentId, itemType, name)
               }
               onRename={onRenameNode}
+              onSetIcon={onSetNodeIcon}
               onDelete={onDeleteNode}
               onDragStartNode={setDraggingId}
               onDragEndNode={() => {
@@ -324,7 +342,7 @@ export function Sidebar({
           aria-label="Open Settings"
           onClick={onOpenSettings}
         >
-          ⚙
+          <span className="sq-gear-icon" aria-hidden="true">⚙</span>
         </button>
       </div>
     </aside>

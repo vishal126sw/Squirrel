@@ -2,13 +2,14 @@ import {
   useEffect,
   useRef,
   useState,
+  type ChangeEvent,
   type DragEvent,
   type FormEvent,
   type MouseEvent,
 } from 'react';
 import type { CollectionNodeType, FolderTreeNode as TreeNode } from '@squirrel/core';
 import { copy } from '@squirrel/ui';
-import { FolderLineIcon, ListLineIcon } from './Icons';
+import { FolderLineIcon, ListLineIcon, NodeIcon, processIconFile } from './Icons';
 
 export interface FolderTreeNodeProps {
   node: TreeNode;
@@ -25,6 +26,7 @@ export interface FolderTreeNodeProps {
     name: string,
   ) => Promise<void>;
   onRename: (id: string, name: string) => Promise<void>;
+  onSetIcon: (id: string, iconToken: string | null) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
   onDragStartNode: (id: string) => void;
   onDragEndNode: () => void;
@@ -42,6 +44,7 @@ export function FolderTreeNode({
   onSetDefault,
   onCreateChild,
   onRename,
+  onSetIcon,
   onDelete,
   onDragStartNode,
   onDragEndNode,
@@ -58,11 +61,32 @@ export function FolderTreeNode({
   const [submitting, setSubmitting] = useState<boolean>(false);
 
   const menuRef = useRef<HTMLDivElement | null>(null);
+  const createFormRef = useRef<HTMLFormElement | null>(null);
+  const iconInputRef = useRef<HTMLInputElement | null>(null);
 
   const isFolder = node.item_type === 'folder';
   const hasChildren = node.children.length > 0;
   const isSelected = selectedId === node.id;
   const isDragging = draggingId === node.id;
+
+  useEffect(() => {
+    if (!creatingType) return;
+    const handleOutside = (event: globalThis.MouseEvent) => {
+      if (
+        createFormRef.current &&
+        !createFormRef.current.contains(event.target as Node)
+      ) {
+        setCreatingType(null);
+      }
+    };
+    const id = window.setTimeout(() => {
+      window.addEventListener('mousedown', handleOutside);
+    }, 0);
+    return () => {
+      window.clearTimeout(id);
+      window.removeEventListener('mousedown', handleOutside);
+    };
+  }, [creatingType]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -143,6 +167,31 @@ export function FolderTreeNode({
       await onCreateChild(node.id, creatingType, trimmed);
       setCreatingType(null);
       setDraftName('');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleIconFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setSubmitting(true);
+    try {
+      const dataUrl = await processIconFile(file);
+      await onSetIcon(node.id, dataUrl);
+      setMenuOpen(false);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleRemoveIcon = async (event: MouseEvent) => {
+    event.stopPropagation();
+    setSubmitting(true);
+    try {
+      await onSetIcon(node.id, null);
+      setMenuOpen(false);
     } finally {
       setSubmitting(false);
     }
@@ -240,16 +289,36 @@ export function FolderTreeNode({
           <button
             type="button"
             className={`sq-tree-chevron ${
+              expanded ? 'sq-tree-chevron--open' : ''
+            } ${
               !isFolder || !hasChildren ? 'sq-tree-chevron--spacer' : ''
-            }`}
+            }`.trim()}
             aria-label={expanded ? 'Collapse folder' : 'Expand folder'}
             onClick={handleToggleExpand}
           >
-            {expanded ? 'v' : '>'}
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.1"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="sq-chevron-svg"
+              aria-hidden="true"
+            >
+              <path d="m9 6 6 6-6 6" />
+            </svg>
           </button>
 
           <span className="sq-tree-icon" aria-hidden="true">
-            {isFolder ? <FolderLineIcon size={14} /> : <ListLineIcon size={14} />}
+            <NodeIcon
+              itemType={node.item_type}
+              iconToken={node.icon_token}
+              size={14}
+              open={isSelected}
+            />
           </span>
 
           <span className="sq-tree-name" title={node.name}>
@@ -272,7 +341,9 @@ export function FolderTreeNode({
                   title={copy.actions.newSubfolder}
                   onClick={(e) => handleStartCreate(e, 'folder')}
                 >
-                  +📁
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
+                    +<FolderLineIcon size={12} />
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -280,7 +351,9 @@ export function FolderTreeNode({
                   title={copy.actions.newList}
                   onClick={(e) => handleStartCreate(e, 'list')}
                 >
-                  +📑
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
+                    +<ListLineIcon size={12} />
+                  </span>
                 </button>
               </>
             )}
@@ -344,9 +417,63 @@ export function FolderTreeNode({
                 <path d="M12 20h9" />
                 <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
               </svg>
-              <span>Rename</span>
+              <span>{copy.actions.rename}</span>
             </span>
           </button>
+
+          <input
+            ref={iconInputRef}
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif"
+            style={{ display: 'none' }}
+            onChange={(e) => void handleIconFileChange(e)}
+          />
+          <button
+            type="button"
+            className="sq-menu-item"
+            role="menuitem"
+            title={copy.actions.uploadIcon}
+            disabled={submitting}
+            onClick={(e) => {
+              e.stopPropagation();
+              iconInputRef.current?.click();
+            }}
+          >
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <path d="m21 15-5-5L5 21" />
+              </svg>
+              <span>{copy.actions.uploadIcon}</span>
+            </span>
+          </button>
+
+          {node.icon_token && (
+            <button
+              type="button"
+              className="sq-menu-item"
+              role="menuitem"
+              title={copy.actions.removeIcon}
+              disabled={submitting}
+              onClick={(e) => void handleRemoveIcon(e)}
+            >
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                <span>↺</span>
+                <span>{copy.actions.removeIcon}</span>
+              </span>
+            </button>
+          )}
 
           {!confirmDelete ? (
             <button
@@ -396,6 +523,7 @@ export function FolderTreeNode({
 
       {creatingType && (
         <form
+          ref={createFormRef}
           className="sq-inline-form"
           style={{ paddingLeft: `${28 + depth * 14}px` }}
           onSubmit={handleSubmitDraft}
@@ -404,7 +532,11 @@ export function FolderTreeNode({
             autoFocus
             type="text"
             className="sq-inline-input"
-            placeholder={creatingType === 'folder' ? 'Subfolder name…' : 'List name…'}
+            placeholder={
+              creatingType === 'folder'
+                ? copy.placeholders.subfolderName
+                : copy.placeholders.listName
+            }
             value={draftName}
             disabled={submitting}
             onChange={(e) => setDraftName(e.target.value)}
@@ -419,7 +551,19 @@ export function FolderTreeNode({
             className="sq-icon-btn"
             disabled={submitting || !draftName.trim()}
           >
-            Add
+            {copy.actions.add}
+          </button>
+          <button
+            type="button"
+            className="sq-icon-btn"
+            title={copy.actions.cancel}
+            aria-label={copy.actions.cancel}
+            onClick={() => {
+              setCreatingType(null);
+              setDraftName('');
+            }}
+          >
+            ✕
           </button>
         </form>
       )}
@@ -439,6 +583,7 @@ export function FolderTreeNode({
               onSetDefault={onSetDefault}
               onCreateChild={onCreateChild}
               onRename={onRename}
+              onSetIcon={onSetIcon}
               onDelete={onDelete}
               onDragStartNode={onDragStartNode}
               onDragEndNode={onDragEndNode}

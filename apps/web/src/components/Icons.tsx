@@ -19,7 +19,7 @@ export function AcornIcon({
       strokeWidth="1.65"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={className}
+      className={`sq-acorn-icon ${className}`.trim()}
       aria-hidden="true"
     >
       {/* Stem */}
@@ -33,7 +33,13 @@ export function AcornIcon({
   );
 }
 
-export function FolderLineIcon({ size = 14 }: { size?: number }) {
+export function FolderLineIcon({
+  size = 14,
+  open = false,
+}: {
+  size?: number;
+  open?: boolean;
+}) {
   return (
     <svg
       width={size}
@@ -44,9 +50,21 @@ export function FolderLineIcon({ size = 14 }: { size?: number }) {
       strokeWidth="1.75"
       strokeLinecap="round"
       strokeLinejoin="round"
+      className={`sq-stash-icon ${open ? 'sq-stash-icon--open' : ''}`}
       aria-hidden="true"
     >
-      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
+      {/* Tiny acorn peeking out when opened */}
+      <g className="sq-stash-peek">
+        <path d="M9.5 9.5c0-1.6 1.1-2.5 2.5-2.5s2.5.9 2.5 2.5" />
+        <path d="M12 5.5v1.5" />
+      </g>
+      {/* Stash box body */}
+      <path d="M4 10h16v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8Z" />
+      <path d="M10 14h4" />
+      {/* Hinged lid (rotates smoothly around left hinge) */}
+      <g className="sq-stash-lid">
+        <path d="M3 10V8a1.5 1.5 0 0 1 1.5-1.5h15A1.5 1.5 0 0 1 21 8v2H3Z" />
+      </g>
     </svg>
   );
 }
@@ -62,14 +80,122 @@ export function ListLineIcon({ size = 14 }: { size?: number }) {
       strokeWidth="1.75"
       strokeLinecap="round"
       strokeLinejoin="round"
+      className="sq-list-icon"
       aria-hidden="true"
     >
-      <line x1="8" y1="6" x2="21" y2="6" />
-      <line x1="8" y1="12" x2="21" y2="12" />
-      <line x1="8" y1="18" x2="21" y2="18" />
+      <line className="sq-list-line sq-list-line--1" x1="8" y1="6" x2="21" y2="6" />
+      <line className="sq-list-line sq-list-line--2" x1="8" y1="12" x2="21" y2="12" />
+      <line className="sq-list-line sq-list-line--3" x1="8" y1="18" x2="21" y2="18" />
       <circle cx="4" cy="6" r="1" fill="currentColor" stroke="none" />
       <circle cx="4" cy="12" r="1" fill="currentColor" stroke="none" />
       <circle cx="4" cy="18" r="1" fill="currentColor" stroke="none" />
     </svg>
   );
+}
+
+export function SquirrelRunIcon({
+  size = 16,
+  direction = 'right',
+}: {
+  size?: number;
+  direction?: 'left' | 'right';
+}) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.65"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={`sq-squirrel-run sq-squirrel-run--${direction}`}
+      aria-hidden="true"
+    >
+      <g transform={direction === 'left' ? 'translate(24, 0) scale(-1, 1)' : undefined}>
+        {/* Fluffy curled tail */}
+        <path d="M8 14c-3.5 0-5.5-2.5-5-5.5.4-2.3 2.5-3.5 4.2-2.2 1 .8 1.2 2.2.5 3.3" />
+        {/* Body & head */}
+        <path d="M8 14c2.5-2.2 5.5-2.5 8-1.5 1.5.6 2.5 1.2 3.5.5.6-.4 1-1.2.8-2-.2-.8-1-1.3-1.8-1.2l-.8-1.8-1.2 1.2" />
+        {/* Running legs */}
+        <path d="M10 14.5l-2.5 4" />
+        <path d="M15.5 14l3 3.5" />
+        {/* Eye */}
+        <circle cx="18.2" cy="11.2" r="0.6" fill="currentColor" stroke="none" />
+      </g>
+    </svg>
+  );
+}
+
+const SAFE_IMAGE_DATA_RE = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+
+export function NodeIcon({
+  itemType,
+  iconToken,
+  size = 14,
+  open = false,
+}: {
+  itemType: 'folder' | 'list';
+  iconToken?: string | null;
+  size?: number;
+  open?: boolean;
+}) {
+  if (iconToken && SAFE_IMAGE_DATA_RE.test(iconToken)) {
+    return (
+      <img
+        src={iconToken}
+        alt=""
+        width={size}
+        height={size}
+        className="sq-custom-node-icon"
+      />
+    );
+  }
+  return itemType === 'folder' ? (
+    <FolderLineIcon size={size} open={open} />
+  ) : (
+    <ListLineIcon size={size} />
+  );
+}
+
+/**
+ * Center-crops and scales any uploaded image to a 64x64 data URL so custom
+ * stash/collection icons stay crisp, fast, and safely bounded under 32 KiB.
+ */
+export async function processIconFile(file: File): Promise<string> {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('Could not decode selected image.'));
+      el.src = objectUrl;
+    });
+
+    const targetSize = 64;
+    const canvas = document.createElement('canvas');
+    canvas.width = targetSize;
+    canvas.height = targetSize;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new Error('Canvas 2D context is unavailable.');
+    }
+
+    const side = Math.min(img.width, img.height);
+    const sx = Math.floor((img.width - side) / 2);
+    const sy = Math.floor((img.height - side) / 2);
+    ctx.drawImage(img, sx, sy, side, side, 0, 0, targetSize, targetSize);
+
+    let dataUrl = canvas.toDataURL('image/png');
+    if (dataUrl.length > 30000) {
+      dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+    }
+    if (!SAFE_IMAGE_DATA_RE.test(dataUrl) || dataUrl.length > 32768) {
+      throw new Error('Icon image is too large even after resizing.');
+    }
+    return dataUrl;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
 }

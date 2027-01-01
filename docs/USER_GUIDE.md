@@ -25,10 +25,11 @@ Welcome to your **Squirrel app**—a cozy, local-first home for stashing Instagr
    - Use **`+ New Stash`** or **`+ New Collection`** in the left parchment sidebar to create top-level entries.
    - Hover over any Stash and click **`+📁`** (New Sub-stash) or **`+📑`** (New Collection) to nest inside it.
    - Collections are always listed **before** Sub-stashes inside a Stash for faster access.
-2. **Rename, Delete, or Set Default (`•••` menu)**
+2. **Rename, Upload Icon, Delete, or Set Default (`•••` menu)**
    - Hover over any Stash, Sub-stash, or Collection and click the **`•••`** meatball menu.
    - **Set Default (`☆` / `★`):** Opening `/` lands directly on your chosen default page.
    - **Rename:** Edits the name inline and updates the URL path automatically (spaces become hyphens, e.g., `/folders/Design-Inspiration/UI-Reels`).
+   - **Upload Icon / Remove Icon:** Upload a custom image icon (PNG, JPEG, WebP, or GIF) for an existing Stash or Collection directly from the `•••` menu (not available during initial creation).
    - **Delete:** Asks for a quick confirmation click before soft-deleting (preserving tombstones for future cloud sync).
 3. **Drag & Drop**
    - Drag any Collection, Sub-stash, or Stash onto another Stash to move it.
@@ -73,4 +74,5 @@ Open **Settings** via the gear icon (`⚙`) at the bottom-right of the sidebar.
 
 ## Changelog / Last Updated
 
+- **2027-01-01:** Added `RunningSquirrelToggle` — the sidebar collapse/expand button now features an animated line-art squirrel that runs left when closing and runs right when opening (respecting `prefers-reduced-motion`).
 - **2027-01-01:** Initial living guide created covering Step 11 (Acorn & Paper editorial theme, Squirrel & Nuts terminology, Traits & one-way inheritance, Table/Card views, and ephemeral Gemini token settings).

@@ -522,6 +522,221 @@ select {
   font-variant-numeric: tabular-nums;
 }
 
+.sq-custom-node-icon {
+  border-radius: 4px;
+  object-fit: cover;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* Stash Box Hinged Lid & Acorn Peek Transition */
+.sq-stash-icon {
+  overflow: visible;
+}
+
+.sq-stash-lid {
+  transform-box: view-box;
+  transform-origin: 3px 10px;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sq-stash-peek {
+  opacity: 0;
+  transform: translateY(2px);
+  transition: opacity 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sq-stash-icon--open .sq-stash-lid,
+.sq-tree-row:hover .sq-stash-lid,
+.sq-node-card:hover .sq-stash-lid {
+  transform: rotate(-28deg) translateY(-1px);
+}
+
+.sq-stash-icon--open .sq-stash-peek,
+.sq-tree-row:hover .sq-stash-peek,
+.sq-node-card:hover .sq-stash-peek {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Acorn, Collection List, Settings Gear & Notification Bell Animations */
+.sq-acorn-icon {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sq-workspace-dot:hover .sq-acorn-icon,
+.sq-settings-btn:hover .sq-acorn-icon,
+.sq-empty-state:hover .sq-acorn-icon {
+  transform: rotate(-10deg) scale(1.08);
+}
+
+.sq-list-line {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sq-tree-row:hover .sq-list-line--1,
+.sq-node-card:hover .sq-list-line--1 {
+  transform: translateX(1.5px);
+}
+
+.sq-tree-row:hover .sq-list-line--2,
+.sq-node-card:hover .sq-list-line--2 {
+  transform: translateX(2.5px);
+  transition-delay: 25ms;
+}
+
+.sq-tree-row:hover .sq-list-line--3,
+.sq-node-card:hover .sq-list-line--3 {
+  transform: translateX(1.5px);
+  transition-delay: 50ms;
+}
+
+.sq-gear-icon {
+  display: inline-block;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sq-settings-btn:hover .sq-gear-icon {
+  transform: rotate(45deg);
+}
+
+.sq-settings-btn--active .sq-gear-icon {
+  transform: rotate(90deg);
+}
+
+.sq-bell-icon {
+  transform-origin: 50% 3px;
+}
+
+.sq-settings-btn:hover .sq-bell-icon,
+.sq-settings-btn--active .sq-bell-icon {
+  animation: sq-bell-ring 450ms ease-in-out;
+}
+
+@keyframes sq-bell-ring {
+  0% { transform: rotate(0deg); }
+  20% { transform: rotate(14deg); }
+  45% { transform: rotate(-12deg); }
+  70% { transform: rotate(8deg); }
+  85% { transform: rotate(-4deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* Running Squirrel Sidebar Toggle */
+.sq-squirrel-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.sq-squirrel-toggle:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-accent);
+}
+
+.sq-squirrel-toggle:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.sq-sq-tail {
+  transform-box: fill-box;
+  transform-origin: 90% 80%;
+  transition: transform 200ms ease;
+}
+
+.sq-sq-leg-back {
+  transform-box: fill-box;
+  transform-origin: 70% 10%;
+}
+
+.sq-sq-leg-front {
+  transform-box: fill-box;
+  transform-origin: 20% 10%;
+}
+
+/* Idle hover: subtle tail flick */
+.sq-squirrel-toggle:not(.sq-squirrel-toggle--running):hover .sq-sq-tail {
+  transform: rotate(-10deg);
+}
+
+/* Active running gait while sidebar opens/closes */
+.sq-squirrel-toggle--running.sq-squirrel-toggle--left .sq-squirrel-svg {
+  animation: sq-run-hop-left 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sq-squirrel-toggle--running.sq-squirrel-toggle--right .sq-squirrel-svg {
+  animation: sq-run-hop-right 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sq-squirrel-toggle--running .sq-sq-leg-back {
+  animation: sq-leg-stride-a 160ms ease-in-out infinite alternate;
+}
+
+.sq-squirrel-toggle--running .sq-sq-leg-front {
+  animation: sq-leg-stride-b 160ms ease-in-out infinite alternate;
+}
+
+.sq-squirrel-toggle--running .sq-sq-tail {
+  animation: sq-tail-bob 160ms ease-in-out infinite alternate;
+}
+
+@keyframes sq-run-hop-left {
+  0% { transform: translateX(0) translateY(0); }
+  35% { transform: translateX(-5px) translateY(-2px); }
+  70% { transform: translateX(-2px) translateY(0); }
+  100% { transform: translateX(0) translateY(0); }
+}
+
+@keyframes sq-run-hop-right {
+  0% { transform: translateX(0) translateY(0); }
+  35% { transform: translateX(5px) translateY(-2px); }
+  70% { transform: translateX(2px) translateY(0); }
+  100% { transform: translateX(0) translateY(0); }
+}
+
+@keyframes sq-leg-stride-a {
+  from { transform: rotate(-22deg); }
+  to { transform: rotate(20deg); }
+}
+
+@keyframes sq-leg-stride-b {
+  from { transform: rotate(22deg); }
+  to { transform: rotate(-20deg); }
+}
+
+@keyframes sq-tail-bob {
+  from { transform: rotate(-8deg); }
+  to { transform: rotate(8deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sq-squirrel-toggle--running .sq-squirrel-svg,
+  .sq-squirrel-toggle--running .sq-sq-leg-back,
+  .sq-squirrel-toggle--running .sq-sq-leg-front,
+  .sq-squirrel-toggle--running .sq-sq-tail {
+    animation: none;
+  }
+}
+
+.sq-chevron-svg {
+  display: block;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sq-tree-chevron--open .sq-chevron-svg {
+  transform: rotate(90deg);
+}
+
 .sq-page-subtitle {
   margin: var(--space-1) 0 0;
   font-size: var(--text-sm);

@@ -72,7 +72,7 @@ class ListModel(Base):
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     description: Mapped[str | None] = mapped_column(String(500), nullable=True)
     color_token: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    icon_token: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    icon_token: Mapped[str | None] = mapped_column(Text, nullable=True)
     parent_id: Mapped[str | None] = mapped_column(
         String(128),
         ForeignKey("lists.id", ondelete="CASCADE"),

@@ -12,6 +12,7 @@ import {
 } from '@squirrel/core/hooks';
 import { BreadcrumbBar } from './components/BreadcrumbBar';
 import { FolderWorkspace } from './components/FolderWorkspace';
+import { NodeIcon } from './components/Icons';
 import { InheritPromptModal } from './components/InheritPromptModal';
 import { PropertiesPanel } from './components/PropertiesPanel';
 import { QuickAddBar } from './components/QuickAddBar';
@@ -278,6 +279,16 @@ export function App() {
     }
   };
 
+  const handleSetNodeIcon = async (id: string, iconToken: string | null) => {
+    setActionError(null);
+    try {
+      await tree.setNodeIcon(id, iconToken);
+      await rootLists.refresh();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Failed to update icon.');
+    }
+  };
+
   const handleMoveNode = async (id: string, parentId: string | null) => {
     setActionError(null);
     const current = tree.findNode(id);
@@ -342,6 +353,7 @@ export function App() {
         onOpenSettings={handleOpenSettings}
         onCreateNode={handleCreateNode}
         onRenameNode={handleRenameNode}
+        onSetNodeIcon={handleSetNodeIcon}
         onMoveNode={handleMoveNode}
         onDeleteNode={handleDeleteNode}
       />
@@ -391,7 +403,14 @@ export function App() {
                 {isListView && (
                   <div className="sq-page-header">
                     <div>
-                      <h1 className="sq-page-title">📑 {activeNode.name}</h1>
+                      <h1 className="sq-page-title">
+                        <NodeIcon
+                          itemType="list"
+                          iconToken={activeNode.icon_token}
+                          size={22}
+                        />{' '}
+                        {activeNode.name}
+                      </h1>
                       <p className="sq-page-subtitle sq-tabular">
                         {activeNode.description ||
                           `${activeNode.item_count} ${copy.entities.itemPlural.toLowerCase()} in this ${copy.entities.list.toLowerCase()}`}

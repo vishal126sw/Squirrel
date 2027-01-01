@@ -2,12 +2,29 @@
 
 from __future__ import annotations
 
+import re
 from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 CollectionNodeType = Literal["folder", "list"]
+_SAFE_DATA_IMAGE_RE = re.compile(
+    r"^data:image/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$"
+)
+
+
+def _validate_icon_token(value: str | None) -> str | None:
+    if value is None:
+        return None
+    stripped = value.strip()
+    if not stripped:
+        return None
+    if stripped.startswith("data:") and not _SAFE_DATA_IMAGE_RE.match(stripped):
+        raise ValueError(
+            "Custom icon must be a base64 PNG, JPEG, WebP, or GIF data URL."
+        )
+    return stripped
 
 
 class CreateListRequest(BaseModel):
@@ -16,7 +33,7 @@ class CreateListRequest(BaseModel):
     name: str = Field(..., min_length=1, max_length=120)
     description: str | None = Field(default=None, max_length=500)
     color_token: str | None = Field(default=None, max_length=64)
-    icon_token: str | None = Field(default=None, max_length=64)
+    icon_token: str | None = Field(default=None, max_length=32768)
     parent_id: str | None = Field(default=None, min_length=1, max_length=128)
     item_type: CollectionNodeType = "list"
     inherit_parent_properties: bool = False
@@ -29,6 +46,11 @@ class CreateListRequest(BaseModel):
             raise ValueError("Name cannot be blank.")
         return stripped
 
+    @field_validator("icon_token")
+    @classmethod
+    def _check_icon(cls, value: str | None) -> str | None:
+        return _validate_icon_token(value)
+
 
 class UpdateListRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -36,7 +58,7 @@ class UpdateListRequest(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=120)
     description: str | None = Field(default=None, max_length=500)
     color_token: str | None = Field(default=None, max_length=64)
-    icon_token: str | None = Field(default=None, max_length=64)
+    icon_token: str | None = Field(default=None, max_length=32768)
     parent_id: str | None = Field(default=None, min_length=1, max_length=128)
     inherit_parent_properties: bool | None = None
 
@@ -49,6 +71,11 @@ class UpdateListRequest(BaseModel):
         if not stripped:
             raise ValueError("Name cannot be blank.")
         return stripped
+
+    @field_validator("icon_token")
+    @classmethod
+    def _check_optional_icon(cls, value: str | None) -> str | None:
+        return _validate_icon_token(value)
 
 
 class ListRecord(BaseModel):

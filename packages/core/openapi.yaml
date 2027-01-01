@@ -614,7 +614,7 @@ components:
           maxLength: 64
         icon_token:
           type: ["string", "null"]
-          maxLength: 64
+          maxLength: 32768
         parent_id:
           type: ["string", "null"]
           minLength: 1
@@ -655,7 +655,7 @@ components:
           maxLength: 64
         icon_token:
           type: ["string", "null"]
-          maxLength: 64
+          maxLength: 32768
         parent_id:
           type: ["string", "null"]
           minLength: 1
@@ -717,7 +717,7 @@ components:
           maxLength: 64
         icon_token:
           type: ["string", "null"]
-          maxLength: 64
+          maxLength: 32768
         parent_id:
           type: ["string", "null"]
           minLength: 1
@@ -743,7 +743,7 @@ components:
           maxLength: 64
         icon_token:
           type: ["string", "null"]
-          maxLength: 64
+          maxLength: 32768
         parent_id:
           type: ["string", "null"]
           minLength: 1

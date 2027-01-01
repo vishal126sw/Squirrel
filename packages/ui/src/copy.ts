@@ -44,6 +44,8 @@ export const copy = {
     viewBranchItems: 'View all acorns in stash',
     hideBranchItems: 'Hide stash acorns',
     rename: 'Rename',
+    uploadIcon: 'Upload Icon',
+    removeIcon: 'Remove Icon',
     delete: 'Delete',
     confirmDelete: 'Confirm Delete?',
     setDefault: 'Set Default',

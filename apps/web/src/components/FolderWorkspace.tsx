@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { CollectionNodeType, FolderTreeNode } from '@squirrel/core';
 import { copy } from '@squirrel/ui';
-import { AcornIcon, FolderLineIcon, ListLineIcon } from './Icons';
+import { AcornIcon, NodeIcon } from './Icons';
 
 export interface FolderWorkspaceProps {
   /** Null when viewing "All Saved" root; otherwise the active folder node. */
@@ -29,6 +29,26 @@ export function FolderWorkspace({
     useState<CollectionNodeType | null>(null);
   const [draftName, setDraftName] = useState<string>('');
   const [submitting, setSubmitting] = useState<boolean>(false);
+  const createFormRef = useRef<HTMLFormElement | null>(null);
+
+  useEffect(() => {
+    if (!creatingType) return;
+    const handleOutside = (event: MouseEvent) => {
+      if (
+        createFormRef.current &&
+        !createFormRef.current.contains(event.target as Node)
+      ) {
+        setCreatingType(null);
+      }
+    };
+    const id = window.setTimeout(() => {
+      window.addEventListener('mousedown', handleOutside);
+    }, 0);
+    return () => {
+      window.clearTimeout(id);
+      window.removeEventListener('mousedown', handleOutside);
+    };
+  }, [creatingType]);
 
   const subfolders = childNodes.filter((n) => n.item_type === 'folder');
   const lists = childNodes.filter((n) => n.item_type === 'list');
@@ -54,7 +74,13 @@ export function FolderWorkspace({
           <h1 className="sq-page-title">
             {folder ? (
               <>
-                <FolderLineIcon size={22} /> {folder.name}
+                <NodeIcon
+                  itemType="folder"
+                  iconToken={folder.icon_token}
+                  size={22}
+                  open
+                />{' '}
+                {folder.name}
               </>
             ) : (
               <>
@@ -105,7 +131,7 @@ export function FolderWorkspace({
       </div>
 
       {creatingType && (
-        <form className="sq-quick-add-row" onSubmit={handleSubmit}>
+        <form ref={createFormRef} className="sq-quick-add-row" onSubmit={handleSubmit}>
           <input
             autoFocus
             type="text"
@@ -162,7 +188,8 @@ export function FolderWorkspace({
                   >
                     <div className="sq-node-card-top">
                       <span className="sq-node-card-title" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                        <FolderLineIcon size={14} /> {sub.name}
+                        <NodeIcon itemType="folder" iconToken={sub.icon_token} size={14} />{' '}
+                        {sub.name}
                       </span>
                       <span className="sq-tree-badge">{sub.item_count}</span>
                     </div>
@@ -190,7 +217,8 @@ export function FolderWorkspace({
                   >
                     <div className="sq-node-card-top">
                       <span className="sq-node-card-title" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                        <ListLineIcon size={14} /> {list.name}
+                        <NodeIcon itemType="list" iconToken={list.icon_token} size={14} />{' '}
+                        {list.name}
                       </span>
                       <span className="sq-tree-badge">{list.item_count}</span>
                     </div>

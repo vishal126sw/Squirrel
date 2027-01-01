@@ -85,6 +85,7 @@ export interface UseFolderTreeResult {
     inheritParentProperties?: boolean,
   ) => Promise<ListRecord>;
   renameNode: (id: string, name: string) => Promise<ListRecord>;
+  setNodeIcon: (id: string, iconToken: string | null) => Promise<ListRecord>;
   moveNode: (id: string, parentId: string | null) => Promise<ListRecord>;
   deleteNode: (id: string) => Promise<void>;
 }
@@ -190,6 +191,15 @@ export function useFolderTree(client: SquirrelApiClient): UseFolderTreeResult {
     [client, refresh],
   );
 
+  const setNodeIcon = useCallback(
+    async (id: string, iconToken: string | null): Promise<ListRecord> => {
+      const updated = await client.update_collection(id, { icon_token: iconToken });
+      await refresh();
+      return updated;
+    },
+    [client, refresh],
+  );
+
   const moveNode = useCallback(
     async (id: string, parentId: string | null): Promise<ListRecord> => {
       const updated = await client.update_collection(id, { parent_id: parentId });
@@ -220,6 +230,7 @@ export function useFolderTree(client: SquirrelApiClient): UseFolderTreeResult {
       createFolder,
       createList,
       renameNode,
+      setNodeIcon,
       moveNode,
       deleteNode,
     }),
@@ -235,6 +246,7 @@ export function useFolderTree(client: SquirrelApiClient): UseFolderTreeResult {
       createFolder,
       createList,
       renameNode,
+      setNodeIcon,
       moveNode,
       deleteNode,
     ],

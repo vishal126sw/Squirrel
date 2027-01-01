@@ -40,6 +40,7 @@ export function NotificationPanel({
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
+          className="sq-bell-icon"
           aria-hidden="true"
         >
           <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
