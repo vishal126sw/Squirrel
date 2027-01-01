@@ -523,6 +523,85 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
 
+  /v1/trash:
+    get:
+      operationId: list_trash
+      tags: [trash]
+      summary: List soft-deleted Stashes and Collections
+      security:
+        - UserJWT: []
+        - PersonalAccessToken: ["read:items"]
+      responses:
+        "200":
+          description: Soft-deleted Stashes and Collections.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, name, entity_type, parent_id, icon_token, deleted_at]
+                      properties:
+                        id: { type: string }
+                        name: { type: string }
+                        entity_type: { type: string, enum: [stash, collection] }
+                        parent_id: { type: [string, "null"] }
+                        icon_token: { type: [string, "null"] }
+                        deleted_at: { type: string, format: date-time }
+
+  /v1/trash/restore:
+    post:
+      operationId: restore_trash_items
+      tags: [trash]
+      summary: Selectively restore soft-deleted Stashes and Collections
+      security:
+        - UserJWT: []
+        - PersonalAccessToken: ["write:items"]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                items:
+                  type: array
+                  items:
+                    type: object
+                    required: [entity_type, id]
+                    properties:
+                      entity_type: { type: string, enum: [stash, collection] }
+                      id: { type: string }
+      responses:
+        "200":
+          description: Restore summary.
+
+  /v1/search:
+    get:
+      operationId: global_search
+      tags: [search]
+      summary: Search across Stashes, Collections, Acorns, and Traits
+      security:
+        - UserJWT: []
+        - PersonalAccessToken: ["read:items"]
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string }
+        - name: types
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        "200":
+          description: Grouped search results with breadcrumbs and snippets.
+
 components:
   securitySchemes:
     UserJWT:

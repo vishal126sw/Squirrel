@@ -10,3 +10,5 @@ export * from './useEphemeralSecret';
 export * from './useNotifications';
 export * from './useEffectiveProperties';
 export * from './useItemProperties';
+export * from './useTrash';
+export * from './useGlobalSearch';

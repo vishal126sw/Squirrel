@@ -34,8 +34,14 @@ Welcome to your **Squirrel app**—a cozy, local-first home for stashing Instagr
 3. **Drag & Drop**
    - Drag any Collection, Sub-stash, or Stash onto another Stash to move it.
    - Drag an item onto **`Drop here to move to root`** to un-nest it back to the top level.
-4. **Collapsible Icon Rail**
-   - Click the panel icon in the sidebar header to collapse it into a compact icon rail keeping the **Squirrel acorn mark**, **All Acorns**, **Notifications**, and **Settings** within reach.
+4. **Collapsible Icon Rail & Running Squirrel Toggle**
+   - Click the **running squirrel toggle** in the sidebar header to collapse or expand the sidebar (the squirrel runs left when closing and runs right when opening).
+   - When collapsed into the compact icon rail, **double-click anywhere** inside the sidebar (any icon or empty space) to expand it again.
+   - Keeps the **Squirrel acorn mark**, **All Acorns**, **Notifications**, **Recycle Bin**, and **Settings** within reach.
+5. **Recycle Bin (Undo / Restore)**
+   - Located in the bottom-left sidebar **to the right of Notifications** (with a terracotta badge when deleted items exist).
+   - Click the bin icon to review soft-deleted **Stashes** and **Collections**, use **Undo** on a single row, or check multiple rows and click **Undo Selected**.
+   - If an item's original parent Stash is still in the Recycle Bin, Squirrel safely restores it to root and notifies you.
 
 ---
 
@@ -57,7 +63,8 @@ Welcome to your **Squirrel app**—a cozy, local-first home for stashing Instagr
 - **Toggle Table & Card Views:** Use the **`Table | Cards`** switch in the filter bar:
   - **Table View:** Clean editorial database rows with dedicated inline-editable columns for every effective Trait.
   - **Card View:** Airy stationery cards showing the title, source badge, URL preview, and compact Trait fields.
-- **Search & Filters:** Filter by **All**, **Instagram Reels**, or **Web URLs**, or search by keyword.
+- **Global Search (`Ctrl+K` / `Cmd+K`):** Click the search bar in the top-right header or press **`Ctrl+K`** / **`Cmd+K`** anywhere in the app to search across **Stashes**, **Collections**, **Acorns**, and **Traits** (both trait names and saved values), with type filter chips and click-to-jump navigation.
+- **Local Filters:** Inside any view, filter Acorns by **All**, **Instagram Reels**, or **Web URLs**, or narrow down by keyword.
 
 ---
 
@@ -74,5 +81,6 @@ Open **Settings** via the gear icon (`⚙`) at the bottom-right of the sidebar.
 
 ## Changelog / Last Updated
 
+- **2027-01-01:** Moved **Recycle Bin** into the bottom-left sidebar to the right of **Notifications**, added double-click anywhere on the collapsed sidebar to expand, and updated documentation.
 - **2027-01-01:** Added `RunningSquirrelToggle` — the sidebar collapse/expand button now features an animated line-art squirrel that runs left when closing and runs right when opening (respecting `prefers-reduced-motion`).
 - **2027-01-01:** Initial living guide created covering Step 11 (Acorn & Paper editorial theme, Squirrel & Nuts terminology, Traits & one-way inheritance, Table/Card views, and ephemeral Gemini token settings).

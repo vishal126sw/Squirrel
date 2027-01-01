@@ -15,6 +15,8 @@ from src.db.session import check_db_health, init_db
 from src.items.router import router as items_router
 from src.lists.router import folders_router, router as lists_router
 from src.properties.router import router as properties_router
+from src.search.router import router as search_router
+from src.trash.router import router as trash_router
 
 
 @asynccontextmanager
@@ -85,3 +87,5 @@ app.include_router(folders_router)
 app.include_router(lists_router)
 app.include_router(items_router)
 app.include_router(properties_router)
+app.include_router(trash_router)
+app.include_router(search_router)

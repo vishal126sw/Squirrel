@@ -12,17 +12,22 @@ import type {
   DeleteItemResponse,
   DeleteListResponse,
   FolderTreeResponse,
+  GlobalSearchParams,
+  GlobalSearchResponse,
   HealthResponse,
   ListCollectionsParams,
   ListCollectionsResponse,
   ListItemsParams,
   ListItemsResponse,
   ListRecord,
+  RestoreTrashRequest,
+  RestoreTrashResponse,
   SaveItemRequest,
   SavedItemRecord,
   SquirrelApiClient,
   SyncRequest,
   SyncResponse,
+  TrashListResponse,
   UpdateItemRequest,
   UpdateListRequest,
 } from './apiClient';
@@ -242,6 +247,25 @@ export function createSquirrelApiClient(
           method: 'DELETE',
         },
       );
+    },
+
+    list_trash(): Promise<TrashListResponse> {
+      return request<TrashListResponse>('/v1/trash');
+    },
+
+    restore_trash_items(input: RestoreTrashRequest): Promise<RestoreTrashResponse> {
+      return request<RestoreTrashResponse>('/v1/trash/restore', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      });
+    },
+
+    global_search(params: GlobalSearchParams): Promise<GlobalSearchResponse> {
+      const qs = buildQuery({
+        q: params.q,
+        types: params.types && params.types.length > 0 ? params.types.join(',') : undefined,
+      });
+      return request<GlobalSearchResponse>(`/v1/search${qs}`);
     },
   };
 }

@@ -192,6 +192,112 @@ export interface ApiErrorResponse {
  * Typed client interface for `apps/api`.
  * Every method name matches the OpenAPI `operationId` and future MCP tool name.
  */
+export type TrashEntityType = 'stash' | 'collection';
+
+export interface TrashItem {
+  id: string;
+  name: string;
+  entity_type: TrashEntityType;
+  parent_id: string | null;
+  icon_token: string | null;
+  deleted_at: string;
+}
+
+export interface TrashListResponse {
+  items: TrashItem[];
+}
+
+export interface RestoreTrashTarget {
+  entity_type: TrashEntityType;
+  id: string;
+}
+
+export interface RestoreTrashRequest {
+  items: RestoreTrashTarget[];
+}
+
+export interface RestoredTrashItem {
+  id: string;
+  name: string;
+  entity_type: TrashEntityType;
+  parent_id: string | null;
+  restored_to_root: boolean;
+}
+
+export interface RestoreTrashResponse {
+  restored: RestoredTrashItem[];
+  not_found: string[];
+}
+
+export type GlobalSearchEntityType = 'stashes' | 'collections' | 'acorns' | 'traits';
+
+export interface SearchBreadcrumb {
+  id: string;
+  name: string;
+  item_type: CollectionNodeType;
+}
+
+export interface SearchStashHit {
+  id: string;
+  name: string;
+  description: string | null;
+  icon_token: string | null;
+  parent_id: string | null;
+  breadcrumbs: SearchBreadcrumb[];
+  snippet: string | null;
+}
+
+export interface SearchCollectionHit {
+  id: string;
+  name: string;
+  description: string | null;
+  icon_token: string | null;
+  parent_id: string | null;
+  item_count: number;
+  breadcrumbs: SearchBreadcrumb[];
+  snippet: string | null;
+}
+
+export interface SearchAcornHit {
+  id: string;
+  title: string | null;
+  url: string;
+  source_type: SourceType;
+  tags: string[];
+  list_id: string | null;
+  list_name: string | null;
+  breadcrumbs: SearchBreadcrumb[];
+  snippet: string | null;
+}
+
+export interface SearchTraitHit {
+  property_id: string;
+  key: string;
+  label: string;
+  type: PropertyDefinition['type'];
+  owner_type: PropertyOwnerType;
+  owner_id: string;
+  owner_name: string;
+  matched_item_id: string | null;
+  matched_item_title: string | null;
+  matched_value: unknown;
+  breadcrumbs: SearchBreadcrumb[];
+  snippet: string | null;
+}
+
+export interface GlobalSearchParams {
+  q: string;
+  types?: GlobalSearchEntityType[];
+}
+
+export interface GlobalSearchResponse {
+  query: string;
+  stashes: SearchStashHit[];
+  collections: SearchCollectionHit[];
+  acorns: SearchAcornHit[];
+  traits: SearchTraitHit[];
+}
+
 export interface SquirrelApiClient {
   /** `GET /health` */
   health_check(): Promise<HealthResponse>;
@@ -246,4 +352,13 @@ export interface SquirrelApiClient {
 
   /** `DELETE /v1/properties/{property_id}` (soft delete) — Scope: `write:items` */
   delete_property(propertyId: string): Promise<DeletePropertyResponse>;
+
+  /** `GET /v1/trash` — Scope: `read:items` */
+  list_trash(): Promise<TrashListResponse>;
+
+  /** `POST /v1/trash/restore` — Scope: `write:items` */
+  restore_trash_items(input: RestoreTrashRequest): Promise<RestoreTrashResponse>;
+
+  /** `GET /v1/search` — Scope: `read:items` */
+  global_search(params: GlobalSearchParams): Promise<GlobalSearchResponse>;
 }

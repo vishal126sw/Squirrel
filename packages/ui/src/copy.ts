@@ -19,6 +19,8 @@ export const copy = {
     expandSidebar: 'Expand sidebar',
     settings: 'Settings',
     notifications: 'Notifications',
+    recycleBin: 'Recycle Bin',
+    globalSearch: 'Search everything…',
   },
   entities: {
     folder: 'Stash',
@@ -57,6 +59,8 @@ export const copy = {
     apply: 'Apply',
     cancel: 'Cancel',
     add: 'Add',
+    undo: 'Undo',
+    undoSelected: 'Undo Selected',
   },
   placeholders: {
     url: 'Paste an Instagram Reel, YouTube, GitHub, X, or web URL…',
@@ -79,6 +83,8 @@ export const copy = {
     traitsHint: (ownerType: string) =>
       `No traits on this ${ownerType} yet. Click + Add Trait to define one.`,
     notifications: 'All quiet in the app.',
+    recycleBin: 'All clear—nothing tossed from the app.',
+    searchEmpty: 'No Stashes, Collections, Acorns, or Traits matched your search.',
   },
   inheritance: {
     title: (parentName: string) => `Inherit traits from "${parentName}"?`,

@@ -8,6 +8,7 @@ export interface BreadcrumbBarProps {
   onExpandSidebar: () => void;
   onSelectAll: () => void;
   onSelectNode: (node: FolderTreeNode) => void;
+  onOpenSearch: () => void;
 }
 
 export function BreadcrumbBar({
@@ -17,6 +18,7 @@ export function BreadcrumbBar({
   onExpandSidebar,
   onSelectAll,
   onSelectNode,
+  onOpenSearch,
 }: BreadcrumbBarProps) {
   return (
     <header className="sq-topbar">
@@ -75,13 +77,40 @@ export function BreadcrumbBar({
         })}
       </div>
 
-      <span className="sq-status-pill">
-        {apiHealthy === true
-          ? '● Local API connected'
-          : apiHealthy === false
-            ? '○ Local API offline'
-            : '○ Checking API…'}
-      </span>
+      <div className="sq-topbar-right">
+        <button
+          type="button"
+          className="sq-search-trigger"
+          title={`${copy.nav.globalSearch} (Ctrl+K)`}
+          aria-label={copy.nav.globalSearch}
+          onClick={onOpenSearch}
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <span className="sq-search-trigger-label">{copy.nav.globalSearch}</span>
+          <kbd className="sq-search-trigger-kbd">⌘K</kbd>
+        </button>
+
+        <span className="sq-status-pill">
+          {apiHealthy === true
+            ? '● Local API connected'
+            : apiHealthy === false
+              ? '○ Local API offline'
+              : '○ Checking API…'}
+        </span>
+      </div>
     </header>
   );
 }

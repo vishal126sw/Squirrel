@@ -22,3 +22,20 @@ A running backlog of unit, integration, and security test ideas to implement acr
   - **List-level item consistency:** Fetching `GET /v1/items?list_id=...` after adding a new property returns that property ID on every existing item in the list with `null` until edited.
   - **Soft-delete propagation:** Soft-deleting a parent property (`is_deleted = true`) removes it from the effective schema of inheriting descendants.
   - **UI inheritance prompt:** Creating a folder/list inside a parent with properties displays the *"Inherit properties from '[Parent Name]'?"* prompt; creating inside an empty-schema parent skips the prompt.
+
+## 3. Recycle Bin & Selective Restore
+- **Target:** `apps/api/tests/` (`trash/service.py`) & `apps/web/tests/` (`RecycleBinPopover.tsx`)
+- **Ideas:**
+  - `GET /v1/trash` returns only `is_deleted = true` Stashes (`entity_type: "stash"`) and Collections (`entity_type: "collection"`), ordered newest-deleted first.
+  - `POST /v1/trash/restore` restores only the selected `{ entity_type, id }` items while leaving unselected deleted items in the bin.
+  - Restoring a child whose original `parent_id` is still deleted safely resets `parent_id = null` and returns `restored_to_root: true`.
+  - Restoring a parent Stash and its child Collection in the same batch preserves the child's `parent_id`.
+  - Restoring updates the sidebar tree and Recycle Bin badge immediately.
+
+## 4. Global Search
+- **Target:** `apps/api/tests/` (`search/service.py`) & `apps/web/tests/` (`GlobalSearchModal.tsx`)
+- **Ideas:**
+  - `GET /v1/search?q=...` performs case-insensitive matching across Stashes (name/description), Collections (name/description), Acorns (title/URL/source/tags), and Traits (property label/key and saved `item_property_values`).
+  - `types` CSV parameter filters returned groups (e.g., `types=acorns,traits` leaves `stashes` and `collections` empty).
+  - Soft-deleted Stashes, Collections, Acorns, and Traits are excluded from search results.
+  - Clicking a hit in `GlobalSearchModal` navigates directly to the target Stash, Collection, Acorn's Collection, or Trait owner.

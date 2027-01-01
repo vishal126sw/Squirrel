@@ -1,17 +1,24 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { createSquirrelApiClient, type FolderTreeNode } from '@squirrel/core';
+import {
+  createSquirrelApiClient,
+  type FolderTreeNode,
+  type RestoreTrashTarget,
+} from '@squirrel/core';
 import { copy } from '@squirrel/ui';
 import {
   useEffectiveProperties,
   useEphemeralSecret,
   useFolderTree,
+  useGlobalSearch,
   useItemProperties,
   useItems,
   useLists,
   useNotifications,
+  useTrash,
 } from '@squirrel/core/hooks';
 import { BreadcrumbBar } from './components/BreadcrumbBar';
 import { FolderWorkspace } from './components/FolderWorkspace';
+import { GlobalSearchModal } from './components/GlobalSearchModal';
 import { NodeIcon } from './components/Icons';
 import { InheritPromptModal } from './components/InheritPromptModal';
 import { PropertiesPanel } from './components/PropertiesPanel';
@@ -51,6 +58,7 @@ export function App() {
   const [showBranchItems, setShowBranchItems] = useState<boolean>(false);
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [globalSearchOpen, setGlobalSearchOpen] = useState<boolean>(false);
   const [apiHealthy, setApiHealthy] = useState<boolean | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [inheritPrompt, setInheritPrompt] = useState<{
@@ -87,6 +95,19 @@ export function App() {
   const notifications = useNotifications();
   const tree = useFolderTree(apiClient);
   const rootLists = useLists(apiClient, { item_type: 'list' });
+  const trash = useTrash(apiClient);
+  const globalSearch = useGlobalSearch(apiClient);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setGlobalSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   // Resolve name-based folder/list URLs once the tree has loaded,
   // or land on the user's configured default folder/list when opening `/`.
@@ -315,6 +336,35 @@ export function App() {
       navigateToRoute({ view: 'home' }, true);
     }
     await itemsState.refresh();
+    await trash.refresh();
+  };
+
+  const handleRestoreTrash = async (targets: RestoreTrashTarget[]) => {
+    const res = await trash.restoreItems(targets);
+    await tree.refresh();
+    await rootLists.refresh();
+    await itemsState.refresh();
+
+    const movedToRoot = res.restored.filter((r) => r.restored_to_root);
+    if (movedToRoot.length > 0) {
+      notifications.push(
+        'info',
+        `Restored ${movedToRoot.map((m) => m.name).join(', ')} to root because its original parent is still deleted.`,
+      );
+    }
+  };
+
+  const handleJumpToNodeId = (nodeId: string | null) => {
+    if (!nodeId) {
+      handleSelectAll();
+      return;
+    }
+    const found = tree.findNode(nodeId);
+    if (found) {
+      handleSelectNode(found);
+    } else {
+      handleSelectAll();
+    }
   };
 
   const handleSaveItem = async (
@@ -345,6 +395,7 @@ export function App() {
         settingsOpen={settingsOpen}
         loading={tree.loading}
         notificationsState={notifications}
+        trashState={trash}
         canDropOn={canDropOn}
         onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
         onSelectAll={handleSelectAll}
@@ -356,6 +407,7 @@ export function App() {
         onSetNodeIcon={handleSetNodeIcon}
         onMoveNode={handleMoveNode}
         onDeleteNode={handleDeleteNode}
+        onRestoreTrash={handleRestoreTrash}
       />
 
       <main className="sq-main">
@@ -366,6 +418,7 @@ export function App() {
           onExpandSidebar={() => setSidebarCollapsed(false)}
           onSelectAll={handleSelectAll}
           onSelectNode={handleSelectNode}
+          onOpenSearch={() => setGlobalSearchOpen(true)}
         />
 
         <div className="sq-canvas">
@@ -479,6 +532,16 @@ export function App() {
           onCancel={() => setInheritPrompt(null)}
         />
       )}
+
+      <GlobalSearchModal
+        open={globalSearchOpen}
+        searchState={globalSearch}
+        onClose={() => setGlobalSearchOpen(false)}
+        onSelectStash={(hit) => handleJumpToNodeId(hit.id)}
+        onSelectCollection={(hit) => handleJumpToNodeId(hit.id)}
+        onSelectAcorn={(hit) => handleJumpToNodeId(hit.list_id)}
+        onSelectTrait={(hit) => handleJumpToNodeId(hit.owner_id)}
+      />
     </div>
   );
 }

@@ -1,10 +1,15 @@
 import { useEffect, useRef, useState, type DragEvent, type FormEvent } from 'react';
-import type { CollectionNodeType, FolderTreeNode as TreeNode } from '@squirrel/core';
-import type { UseNotificationsResult } from '@squirrel/core/hooks';
+import type {
+  CollectionNodeType,
+  FolderTreeNode as TreeNode,
+  RestoreTrashTarget,
+} from '@squirrel/core';
+import type { UseNotificationsResult, UseTrashResult } from '@squirrel/core/hooks';
 import { copy, RunningSquirrelToggle } from '@squirrel/ui';
 import { FolderTreeNode } from './FolderTreeNode';
 import { AcornIcon } from './Icons';
 import { NotificationPanel } from './NotificationPanel';
+import { RecycleBinPopover } from './RecycleBinPopover';
 
 export interface SidebarProps {
   collapsed: boolean;
@@ -14,6 +19,7 @@ export interface SidebarProps {
   settingsOpen: boolean;
   loading: boolean;
   notificationsState: UseNotificationsResult;
+  trashState: UseTrashResult;
   canDropOn: (draggedId: string, targetFolderId: string) => boolean;
   onToggleCollapse: () => void;
   onSelectAll: () => void;
@@ -29,6 +35,7 @@ export interface SidebarProps {
   onSetNodeIcon: (id: string, iconToken: string | null) => Promise<void>;
   onMoveNode: (id: string, parentId: string | null) => Promise<void>;
   onDeleteNode: (id: string) => Promise<void>;
+  onRestoreTrash: (targets: RestoreTrashTarget[]) => Promise<void>;
 }
 
 export function Sidebar({
@@ -39,6 +46,7 @@ export function Sidebar({
   settingsOpen,
   loading,
   notificationsState,
+  trashState,
   canDropOn,
   onToggleCollapse,
   onSelectAll,
@@ -50,6 +58,7 @@ export function Sidebar({
   onSetNodeIcon,
   onMoveNode,
   onDeleteNode,
+  onRestoreTrash,
 }: SidebarProps) {
   const [creatingRootType, setCreatingRootType] =
     useState<CollectionNodeType | null>(null);
@@ -137,7 +146,11 @@ export function Sidebar({
 
   if (collapsed) {
     return (
-      <aside className="sq-sidebar sq-sidebar--rail" aria-label="Collapsed sidebar icon rail">
+      <aside
+        className="sq-sidebar sq-sidebar--rail"
+        aria-label="Collapsed sidebar icon rail"
+        onDoubleClick={handleSquirrelToggle}
+      >
         <div className="sq-rail-top">
           <button
             type="button"
@@ -167,6 +180,7 @@ export function Sidebar({
         </div>
         <div className="sq-rail-bottom">
           <NotificationPanel notificationsState={notificationsState} />
+          <RecycleBinPopover trashState={trashState} onRestore={onRestoreTrash} />
           <button
             type="button"
             className={`sq-settings-btn ${settingsOpen ? 'sq-settings-btn--active' : ''}`}
@@ -333,6 +347,7 @@ export function Sidebar({
 
       <div className="sq-sidebar-footer">
         <NotificationPanel notificationsState={notificationsState} />
+        <RecycleBinPopover trashState={trashState} onRestore={onRestoreTrash} />
         <button
           type="button"
           className={`sq-settings-btn ${
