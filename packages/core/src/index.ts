@@ -4,6 +4,7 @@
  */
 
 export * from './types/item';
+export * from './types/property';
 export * from './apiClient';
 export * from './httpClient';
 export * from './e2ee/cipher';

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl
 
@@ -20,6 +20,7 @@ class SaveItemRequest(BaseModel):
     tags: list[str] = Field(default_factory=list, max_length=30)
     is_read: bool = False
     list_id: str | None = Field(default=None, min_length=1, max_length=128)
+    properties: dict[str, Any] = Field(default_factory=dict)
 
 
 class UpdateItemRequest(BaseModel):
@@ -30,6 +31,7 @@ class UpdateItemRequest(BaseModel):
     tags: list[str] | None = Field(default=None, max_length=30)
     is_read: bool | None = None
     list_id: str | None = Field(default=None, min_length=1, max_length=128)
+    properties: dict[str, Any] | None = None
 
 
 class SavedItemRecord(BaseModel):
@@ -43,6 +45,7 @@ class SavedItemRecord(BaseModel):
     tags: list[str] = Field(default_factory=list)
     is_read: bool
     list_ids: list[str] = Field(default_factory=list)
+    properties: dict[str, Any] = Field(default_factory=dict)
     is_deleted: bool
     created_at: datetime
     updated_at: datetime

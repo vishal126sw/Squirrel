@@ -26,6 +26,14 @@ import type {
   UpdateItemRequest,
   UpdateListRequest,
 } from './apiClient';
+import type {
+  CreatePropertyRequest,
+  DeletePropertyResponse,
+  EffectivePropertiesResponse,
+  PropertyDefinition,
+  PropertyOwnerType,
+  UpdatePropertyRequest,
+} from './types/property';
 
 export interface SquirrelClientOptions {
   /** Base URL (empty string `''` uses relative paths via Vite dev proxy). */
@@ -197,6 +205,43 @@ export function createSquirrelApiClient(
         method: 'POST',
         body: JSON.stringify(input),
       });
+    },
+
+    get_effective_properties(
+      ownerType: PropertyOwnerType,
+      ownerId: string,
+    ): Promise<EffectivePropertiesResponse> {
+      const qs = buildQuery({ owner_type: ownerType, owner_id: ownerId });
+      return request<EffectivePropertiesResponse>(`/v1/properties/effective${qs}`);
+    },
+
+    create_property(input: CreatePropertyRequest): Promise<PropertyDefinition> {
+      return request<PropertyDefinition>('/v1/properties', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      });
+    },
+
+    update_property(
+      propertyId: string,
+      input: UpdatePropertyRequest,
+    ): Promise<PropertyDefinition> {
+      return request<PropertyDefinition>(
+        `/v1/properties/${encodeURIComponent(propertyId)}`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify(input),
+        },
+      );
+    },
+
+    delete_property(propertyId: string): Promise<DeletePropertyResponse> {
+      return request<DeletePropertyResponse>(
+        `/v1/properties/${encodeURIComponent(propertyId)}`,
+        {
+          method: 'DELETE',
+        },
+      );
     },
   };
 }

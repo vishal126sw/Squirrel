@@ -11,6 +11,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
+    Integer,
     String,
     Text,
 )
@@ -80,6 +81,9 @@ class ListModel(Base):
     item_type: Mapped[str] = mapped_column(
         String(16), nullable=False, default="list"
     )
+    inherit_parent_properties: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False
+    )
     is_deleted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=utc_now
@@ -126,4 +130,57 @@ class ItemModel(Base):
     __table_args__ = (
         Index("ix_items_is_deleted_updated_at", "is_deleted", "updated_at"),
         Index("ix_items_source_type", "source_type"),
+    )
+
+
+class PropertyDefinitionModel(Base):
+    """Dynamic custom property schema attached to a folder or list."""
+
+    __tablename__ = "property_definitions"
+
+    id: Mapped[str] = mapped_column(String(128), primary_key=True, default=new_id)
+    owner_type: Mapped[str] = mapped_column(String(16), nullable=False)
+    owner_id: Mapped[str] = mapped_column(
+        String(128),
+        ForeignKey("lists.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    key: Mapped[str] = mapped_column(String(64), nullable=False)
+    label: Mapped[str] = mapped_column(String(120), nullable=False)
+    type: Mapped[str] = mapped_column(String(24), nullable=False)
+    options_json: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    position: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    is_deleted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now
+    )
+
+    __table_args__ = (
+        Index("ix_prop_defs_owner_deleted", "owner_type", "owner_id", "is_deleted"),
+        Index("ix_prop_defs_updated_at", "updated_at"),
+    )
+
+
+class ItemPropertyValueModel(Base):
+    """Stored value for a single (item, property_definition) pair."""
+
+    __tablename__ = "item_property_values"
+
+    item_id: Mapped[str] = mapped_column(
+        String(128),
+        ForeignKey("items.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    property_id: Mapped[str] = mapped_column(
+        String(128),
+        ForeignKey("property_definitions.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    value_json: Mapped[object | None] = mapped_column(JSON, nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now
+    )
+
+    __table_args__ = (
+        Index("ix_item_prop_values_updated_at", "updated_at"),
     )

@@ -11,6 +11,14 @@
  */
 
 import type { EncryptedItemEnvelope, ItemSourceType } from './types/item';
+import type {
+  CreatePropertyRequest,
+  DeletePropertyResponse,
+  EffectivePropertiesResponse,
+  PropertyDefinition,
+  PropertyOwnerType,
+  UpdatePropertyRequest,
+} from './types/property';
 
 /** Supported Personal Access Token scopes for automated/MCP clients. */
 export type ApiTokenScope = 'read:items' | 'write:items';
@@ -33,6 +41,7 @@ export interface ListRecord {
   icon_token?: string | null;
   parent_id?: string | null;
   item_type: CollectionNodeType;
+  inherit_parent_properties?: boolean;
   item_count: number;
   is_deleted: boolean;
   created_at: string;
@@ -48,6 +57,7 @@ export interface FolderTreeNode {
   icon_token?: string | null;
   parent_id?: string | null;
   item_type: CollectionNodeType;
+  inherit_parent_properties?: boolean;
   direct_item_count: number;
   item_count: number;
   children: FolderTreeNode[];
@@ -75,6 +85,7 @@ export interface CreateListRequest {
   icon_token?: string | null;
   parent_id?: string | null;
   item_type?: CollectionNodeType;
+  inherit_parent_properties?: boolean;
 }
 
 export interface UpdateListRequest {
@@ -83,6 +94,7 @@ export interface UpdateListRequest {
   color_token?: string | null;
   icon_token?: string | null;
   parent_id?: string | null;
+  inherit_parent_properties?: boolean;
 }
 
 export interface DeleteListResponse {
@@ -101,6 +113,7 @@ export interface SavedItemRecord {
   tags: string[];
   is_read: boolean;
   list_ids: string[];
+  properties?: Record<string, unknown>;
   is_deleted: boolean;
   created_at: string;
   updated_at: string;
@@ -130,6 +143,7 @@ export interface SaveItemRequest {
   tags?: string[];
   is_read?: boolean;
   list_id?: string | null;
+  properties?: Record<string, unknown>;
 }
 
 export interface UpdateItemRequest {
@@ -138,6 +152,7 @@ export interface UpdateItemRequest {
   tags?: string[];
   is_read?: boolean;
   list_id?: string | null;
+  properties?: Record<string, unknown>;
 }
 
 export interface DeleteItemResponse {
@@ -213,4 +228,22 @@ export interface SquirrelApiClient {
 
   /** `POST /v1/sync` (encrypted delta sync) — Scope: `write:items` */
   sync_items(input: SyncRequest): Promise<SyncResponse>;
+
+  /** `GET /v1/properties/effective` — Scope: `read:items` */
+  get_effective_properties(
+    ownerType: PropertyOwnerType,
+    ownerId: string,
+  ): Promise<EffectivePropertiesResponse>;
+
+  /** `POST /v1/properties` — Scope: `write:items` */
+  create_property(input: CreatePropertyRequest): Promise<PropertyDefinition>;
+
+  /** `PATCH /v1/properties/{property_id}` — Scope: `write:items` */
+  update_property(
+    propertyId: string,
+    input: UpdatePropertyRequest,
+  ): Promise<PropertyDefinition>;
+
+  /** `DELETE /v1/properties/{property_id}` (soft delete) — Scope: `write:items` */
+  delete_property(propertyId: string): Promise<DeletePropertyResponse>;
 }

@@ -74,8 +74,16 @@ export interface UseFolderTreeResult {
   getBreadcrumbPath: (id: string | null) => FolderTreeNode[];
   getListsInBranch: (folderId: string | null) => FolderTreeNode[];
   isDescendant: (ancestorId: string, possibleDescendantId: string) => boolean;
-  createFolder: (name: string, parentId?: string | null) => Promise<ListRecord>;
-  createList: (name: string, parentId?: string | null) => Promise<ListRecord>;
+  createFolder: (
+    name: string,
+    parentId?: string | null,
+    inheritParentProperties?: boolean,
+  ) => Promise<ListRecord>;
+  createList: (
+    name: string,
+    parentId?: string | null,
+    inheritParentProperties?: boolean,
+  ) => Promise<ListRecord>;
   renameNode: (id: string, name: string) => Promise<ListRecord>;
   moveNode: (id: string, parentId: string | null) => Promise<ListRecord>;
   deleteNode: (id: string) => Promise<void>;
@@ -131,11 +139,16 @@ export function useFolderTree(client: SquirrelApiClient): UseFolderTreeResult {
   );
 
   const createFolder = useCallback(
-    async (name: string, parentId: string | null = null): Promise<ListRecord> => {
+    async (
+      name: string,
+      parentId: string | null = null,
+      inheritParentProperties = false,
+    ): Promise<ListRecord> => {
       const created = await client.create_collection({
         name,
         parent_id: parentId,
         item_type: 'folder',
+        inherit_parent_properties: inheritParentProperties,
       });
       await refresh();
       return created;
@@ -144,11 +157,16 @@ export function useFolderTree(client: SquirrelApiClient): UseFolderTreeResult {
   );
 
   const createList = useCallback(
-    async (name: string, parentId: string | null = null): Promise<ListRecord> => {
+    async (
+      name: string,
+      parentId: string | null = null,
+      inheritParentProperties = false,
+    ): Promise<ListRecord> => {
       const created = await client.create_collection({
         name,
         parent_id: parentId,
         item_type: 'list',
+        inherit_parent_properties: inheritParentProperties,
       });
       await refresh();
       return created;

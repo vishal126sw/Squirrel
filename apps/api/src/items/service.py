@@ -3,11 +3,19 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from typing import Any
 
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
-from src.db.models import ItemListLink, ItemModel, ListModel, utc_now
+from src.db.models import (
+    ItemListLink,
+    ItemModel,
+    ItemPropertyValueModel,
+    ListModel,
+    PropertyDefinitionModel,
+    utc_now,
+)
 from src.items.schemas import (
     DeleteItemResponse,
     ListItemsResponse,
@@ -15,6 +23,7 @@ from src.items.schemas import (
     SaveItemRequest,
     UpdateItemRequest,
 )
+from src.properties.service import get_effective_properties
 
 
 def _normalize_tags(tags: list[str] | None) -> list[str]:
@@ -93,7 +102,73 @@ def _active_list_ids(db: Session, item_id: str) -> list[str]:
     return list(rows)
 
 
-def _to_record(db: Session, item: ItemModel) -> SavedItemRecord:
+def _item_property_values(
+    db: Session,
+    item_id: str,
+    effective_property_ids: list[str] | None = None,
+) -> dict[str, Any]:
+    rows = (
+        db.execute(
+            select(ItemPropertyValueModel).where(
+                ItemPropertyValueModel.item_id == item_id
+            )
+        )
+        .scalars()
+        .all()
+    )
+    values: dict[str, Any] = {}
+    if effective_property_ids:
+        for prop_id in effective_property_ids:
+            values[prop_id] = None
+    for row in rows:
+        values[row.property_id] = row.value_json
+    return values
+
+
+def _upsert_property_values(
+    db: Session, item_id: str, properties: dict[str, Any] | None
+) -> None:
+    if not properties:
+        return
+    valid_ids = set(
+        db.execute(
+            select(PropertyDefinitionModel.id).where(
+                PropertyDefinitionModel.id.in_(list(properties.keys())),
+                PropertyDefinitionModel.is_deleted.is_(False),
+            )
+        )
+        .scalars()
+        .all()
+    )
+    now = utc_now()
+    for prop_id, value in properties.items():
+        if prop_id not in valid_ids:
+            continue
+        existing = db.execute(
+            select(ItemPropertyValueModel).where(
+                ItemPropertyValueModel.item_id == item_id,
+                ItemPropertyValueModel.property_id == prop_id,
+            )
+        ).scalar_one_or_none()
+        if existing is None:
+            db.add(
+                ItemPropertyValueModel(
+                    item_id=item_id,
+                    property_id=prop_id,
+                    value_json=value,
+                    updated_at=now,
+                )
+            )
+        else:
+            existing.value_json = value
+            existing.updated_at = now
+
+
+def _to_record(
+    db: Session,
+    item: ItemModel,
+    effective_property_ids: list[str] | None = None,
+) -> SavedItemRecord:
     return SavedItemRecord(
         id=item.id,
         url=item.url,
@@ -103,6 +178,7 @@ def _to_record(db: Session, item: ItemModel) -> SavedItemRecord:
         tags=list(item.tags or []),
         is_read=item.is_read,
         list_ids=_active_list_ids(db, item.id),
+        properties=_item_property_values(db, item.id, effective_property_ids),
         is_deleted=item.is_deleted,
         created_at=item.created_at,
         updated_at=item.updated_at,
@@ -179,9 +255,15 @@ def list_items(
             if required_tags.issubset({t.lower() for t in (item.tags or [])})
         ]
 
+    effective_prop_ids: list[str] | None = None
+    if list_id is not None:
+        eff = get_effective_properties(db, "list", list_id)
+        if eff is not None:
+            effective_prop_ids = [p.id for p in eff.properties]
+
     limited = rows[:limit]
     return ListItemsResponse(
-        items=[_to_record(db, item) for item in limited],
+        items=[_to_record(db, item, effective_prop_ids) for item in limited],
         next_cursor=None,
     )
 
@@ -219,6 +301,8 @@ def save_item(db: Session, payload: SaveItemRequest) -> SavedItemRecord | None:
             )
         )
 
+    _upsert_property_values(db, item.id, payload.properties)
+
     db.commit()
     db.refresh(item)
     return _to_record(db, item)
@@ -239,6 +323,7 @@ def update_item(
         return None, "item_not_found"
 
     updates = payload.model_dump(exclude_unset=True)
+    prop_updates = updates.pop("properties", None)
     new_list_id = updates.pop("list_id", None)
     if "list_id" in payload.model_fields_set and new_list_id is not None:
         if not _ensure_list_exists(db, new_list_id):
@@ -272,6 +357,8 @@ def update_item(
         else:
             existing_link.is_deleted = False
             existing_link.updated_at = now
+
+    _upsert_property_values(db, item.id, prop_updates)
 
     db.commit()
     db.refresh(item)

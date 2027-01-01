@@ -1,14 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createSquirrelApiClient, type FolderTreeNode } from '@squirrel/core';
 import {
+  useEffectiveProperties,
   useEphemeralSecret,
   useFolderTree,
+  useItemProperties,
   useItems,
   useLists,
   useNotifications,
 } from '@squirrel/core/hooks';
 import { BreadcrumbBar } from './components/BreadcrumbBar';
 import { FolderWorkspace } from './components/FolderWorkspace';
+import { InheritPromptModal } from './components/InheritPromptModal';
+import { PropertiesPanel } from './components/PropertiesPanel';
 import { QuickAddBar } from './components/QuickAddBar';
 import { SavedItemsView, type SourceFilter } from './components/SavedItemsView';
 import { SettingsView } from './components/SettingsView';
@@ -47,6 +51,13 @@ export function App() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [apiHealthy, setApiHealthy] = useState<boolean | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [inheritPrompt, setInheritPrompt] = useState<{
+    parentId: string;
+    parentName: string;
+    itemType: 'folder' | 'list';
+    name: string;
+    propertyCount: number;
+  } | null>(null);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -135,6 +146,16 @@ export function App() {
     q: searchQuery.trim() || undefined,
   });
 
+  const effectiveProps = useEffectiveProperties(apiClient, {
+    ownerType: activeNode ? activeNode.item_type : null,
+    ownerId: activeNode ? activeNode.id : null,
+    enabled: !settingsOpen && activeNode !== null,
+  });
+
+  const itemProps = useItemProperties(apiClient, async () => {
+    await itemsState.refresh();
+  });
+
   useEffect(() => {
     let active = true;
     apiClient
@@ -197,16 +218,17 @@ export function App() {
     navigateToRoute({ view: 'settings' });
   };
 
-  const handleCreateNode = async (
+  const performCreateNode = async (
     parentId: string | null,
     itemType: 'folder' | 'list',
     name: string,
+    inheritParentProperties: boolean,
   ) => {
     setActionError(null);
     const created =
       itemType === 'folder'
-        ? await tree.createFolder(name, parentId)
-        : await tree.createList(name, parentId);
+        ? await tree.createFolder(name, parentId, inheritParentProperties)
+        : await tree.createList(name, parentId, inheritParentProperties);
     await rootLists.refresh();
     setSettingsOpen(false);
     setSelectedId(created.id);
@@ -217,6 +239,32 @@ export function App() {
       view: itemType === 'folder' ? 'folder' : 'list',
       segments: [...parentSegments, created.name],
     });
+  };
+
+  const handleCreateNode = async (
+    parentId: string | null,
+    itemType: 'folder' | 'list',
+    name: string,
+  ) => {
+    if (parentId) {
+      try {
+        const parentEff = await apiClient.get_effective_properties('folder', parentId);
+        if (parentEff.properties.length > 0) {
+          const parentNode = tree.findNode(parentId);
+          setInheritPrompt({
+            parentId,
+            parentName: parentNode?.name ?? 'Parent folder',
+            itemType,
+            name,
+            propertyCount: parentEff.properties.length,
+          });
+          return;
+        }
+      } catch {
+        // Proceed with non-inheriting create if parent schema lookup fails
+      }
+    }
+    await performCreateNode(parentId, itemType, name, false);
   };
 
   const handleRenameNode = async (id: string, name: string) => {
@@ -351,12 +399,32 @@ export function App() {
                   </div>
                 )}
 
+                {activeNode && (
+                  <PropertiesPanel
+                    ownerName={activeNode.name}
+                    ownerType={activeNode.item_type}
+                    properties={effectiveProps.properties}
+                    loading={effectiveProps.loading}
+                    onAddProperty={async (input) => {
+                      await effectiveProps.createProperty(input);
+                      await itemsState.refresh();
+                    }}
+                    onDeleteProperty={async (propertyId) => {
+                      await effectiveProps.deleteProperty(propertyId);
+                      await itemsState.refresh();
+                    }}
+                  />
+                )}
+
                 {shouldLoadItems && (
                   <SavedItemsView
                     items={itemsState.items}
                     loading={itemsState.loading}
                     sourceFilter={sourceFilter}
                     searchQuery={searchQuery}
+                    effectiveProperties={
+                      isListView ? effectiveProps.properties : []
+                    }
                     emptyHint={
                       isListView
                         ? 'Paste an Instagram Reel or website URL above to save your first item in this list.'
@@ -366,6 +434,9 @@ export function App() {
                     onChangeSearchQuery={setSearchQuery}
                     onToggleRead={handleToggleRead}
                     onDeleteItem={handleDeleteItem}
+                    onSetPropertyValue={async (itemId, propertyId, value) => {
+                      await itemProps.setPropertyValue(itemId, propertyId, value);
+                    }}
                   />
                 )}
               </>
@@ -373,6 +444,21 @@ export function App() {
           </div>
         </div>
       </main>
+
+      {inheritPrompt && (
+        <InheritPromptModal
+          parentName={inheritPrompt.parentName}
+          childName={inheritPrompt.name}
+          childType={inheritPrompt.itemType}
+          propertyCount={inheritPrompt.propertyCount}
+          onConfirm={(inherit) => {
+            const p = inheritPrompt;
+            setInheritPrompt(null);
+            void performCreateNode(p.parentId, p.itemType, p.name, inherit);
+          }}
+          onCancel={() => setInheritPrompt(null)}
+        />
+      )}
     </div>
   );
 }

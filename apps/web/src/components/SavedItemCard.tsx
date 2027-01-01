@@ -1,4 +1,10 @@
+import type { ReactNode } from 'react';
 import type { SavedItemCardProps } from '@squirrel/ui';
+
+export interface ExtendedSavedItemCardProps extends SavedItemCardProps {
+  /** Optional slot for rendering consistent dynamic custom property fields. */
+  propertiesSlot?: ReactNode;
+}
 
 export function SavedItemCard({
   id,
@@ -13,8 +19,9 @@ export function SavedItemCard({
   onOpen,
   onToggleRead,
   onDelete,
+  propertiesSlot,
   className = '',
-}: SavedItemCardProps) {
+}: ExtendedSavedItemCardProps) {
   const isReel = sourceType === 'instagram_reel';
   const badgeLabel = siteLabel ?? (isReel ? 'Instagram Reel' : 'Web');
 
@@ -60,6 +67,8 @@ export function SavedItemCard({
             ))}
           </div>
         )}
+
+        {propertiesSlot}
       </div>
 
       <div className="sq-item-actions">

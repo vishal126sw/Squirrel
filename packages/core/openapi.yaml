@@ -447,6 +447,82 @@ paths:
         "500":
           $ref: "#/components/responses/InternalError"
 
+  /v1/properties/effective:
+    get:
+      operationId: get_effective_properties
+      tags: [properties]
+      summary: Resolve effective custom properties for a folder or list
+      security:
+        - UserJWT: []
+        - PersonalAccessToken: ["read:items"]
+      parameters:
+        - name: owner_type
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: ["folder", "list"]
+        - name: owner_id
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+      responses:
+        "200":
+          description: Resolved effective schema (inherited + own properties).
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /v1/properties:
+    post:
+      operationId: create_property
+      tags: [properties]
+      summary: Create a custom property on a folder or list
+      security:
+        - UserJWT: []
+        - PersonalAccessToken: ["write:items"]
+      responses:
+        "201":
+          description: Property created.
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /v1/properties/{property_id}:
+    parameters:
+      - name: property_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+    patch:
+      operationId: update_property
+      tags: [properties]
+      summary: Update a custom property definition
+      security:
+        - UserJWT: []
+        - PersonalAccessToken: ["write:items"]
+      responses:
+        "200":
+          description: Property updated.
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      operationId: delete_property
+      tags: [properties]
+      summary: Soft-delete a custom property definition
+      security:
+        - UserJWT: []
+        - PersonalAccessToken: ["write:items"]
+      responses:
+        "200":
+          description: Property soft-deleted.
+        "404":
+          $ref: "#/components/responses/NotFound"
+
 components:
   securitySchemes:
     UserJWT:

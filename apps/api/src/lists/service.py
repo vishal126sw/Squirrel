@@ -58,6 +58,7 @@ def _to_record(collection: ListModel, item_count: int) -> ListRecord:
         icon_token=collection.icon_token,
         parent_id=collection.parent_id,
         item_type=collection.item_type,  # type: ignore[arg-type]
+        inherit_parent_properties=collection.inherit_parent_properties,
         item_count=item_count,
         is_deleted=collection.is_deleted,
         created_at=collection.created_at,
@@ -156,6 +157,7 @@ def get_folder_tree(db: Session) -> FolderTreeResponse:
             icon_token=model.icon_token,
             parent_id=model.parent_id,
             item_type=model.item_type,  # type: ignore[arg-type]
+            inherit_parent_properties=model.inherit_parent_properties,
             direct_item_count=direct_count,
             item_count=aggregate_count,
             children=child_nodes,
@@ -194,6 +196,7 @@ def create_collection(
         icon_token=payload.icon_token,
         parent_id=payload.parent_id,
         item_type=payload.item_type,
+        inherit_parent_properties=payload.inherit_parent_properties,
         is_deleted=False,
         created_at=now,
         updated_at=now,

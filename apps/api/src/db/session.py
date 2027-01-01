@@ -93,6 +93,12 @@ def _apply_sqlite_column_upgrades() -> None:
                     "CREATE INDEX IF NOT EXISTS ix_lists_type_deleted ON lists (item_type, is_deleted)"
                 )
             )
+        if "inherit_parent_properties" not in existing_cols:
+            conn.execute(
+                text(
+                    "ALTER TABLE lists ADD COLUMN inherit_parent_properties BOOLEAN NOT NULL DEFAULT 0"
+                )
+            )
 
 
 def init_db() -> None:
