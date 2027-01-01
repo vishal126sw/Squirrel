@@ -65,6 +65,7 @@ Welcome to your **Squirrel app**—a cozy, local-first home for stashing Instagr
 - **Toggle Table & Card Views:** Use the **`Table | Cards`** switch in the filter bar:
   - **Table View:** Clean editorial database rows with dedicated inline-editable columns for every effective Trait.
   - **Card View:** Airy stationery cards showing the title, source badge, URL preview, and compact Trait fields.
+  - **Per-Scope Visible Traits:** Click **`Traits (visible/total)`** next to the view toggle to show or hide specific Traits for the current Collection or Stash only.
 - **Global Search:** Click the search bar in the top-right header (or press `Ctrl+K` / `Cmd+K`) to search across **Stashes**, **Collections**, **Acorns**, and **Traits** (both trait names and saved values). Toggle any combination of the **Stashes**, **Collections**, **Acorns**, and **Traits** filter chips, then click a result to jump straight to it.
 - **Local Filters:** Inside any view, filter Acorns by **All**, **Instagram Reels**, or **Web URLs**, or narrow down by keyword.
 

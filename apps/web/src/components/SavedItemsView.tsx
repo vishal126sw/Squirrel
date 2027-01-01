@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   detectUrlPlatform,
   type EffectiveProperty,
@@ -13,6 +13,7 @@ export type SourceFilter = 'all' | ItemSourceType;
 export type ItemsViewMode = 'table' | 'cards';
 
 export interface SavedItemsViewProps {
+  scopeKey?: string;
   items: SavedItemRecord[];
   loading: boolean;
   sourceFilter: SourceFilter;
@@ -148,6 +149,7 @@ function renderPropertyInput(
 }
 
 export function SavedItemsView({
+  scopeKey = 'root',
   items,
   loading,
   sourceFilter,
@@ -168,6 +170,67 @@ export function SavedItemsView({
       return 'cards';
     }
   });
+  const [colPickerOpen, setColPickerOpen] = useState(false);
+  const colPickerRef = useRef<HTMLDivElement | null>(null);
+
+  const loadHiddenProps = (key: string): Set<string> => {
+    try {
+      const raw = window.localStorage.getItem(`squirrel.hiddenProps.${key}`);
+      if (!raw) return new Set();
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? new Set(parsed.map(String)) : new Set();
+    } catch {
+      return new Set();
+    }
+  };
+
+  const [hiddenPropIds, setHiddenPropIds] = useState<Set<string>>(() =>
+    loadHiddenProps(scopeKey),
+  );
+
+  useEffect(() => {
+    setHiddenPropIds(loadHiddenProps(scopeKey));
+    setColPickerOpen(false);
+  }, [scopeKey]);
+
+  useEffect(() => {
+    if (!colPickerOpen) return;
+    const handleOutside = (event: MouseEvent) => {
+      if (
+        colPickerRef.current &&
+        !colPickerRef.current.contains(event.target as Node)
+      ) {
+        setColPickerOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [colPickerOpen]);
+
+  const persistHiddenProps = (next: Set<string>) => {
+    setHiddenPropIds(next);
+    try {
+      const storageKey = `squirrel.hiddenProps.${scopeKey}`;
+      if (next.size === 0) {
+        window.localStorage.removeItem(storageKey);
+      } else {
+        window.localStorage.setItem(storageKey, JSON.stringify(Array.from(next)));
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const togglePropVisibility = (propId: string) => {
+    const next = new Set(hiddenPropIds);
+    if (next.has(propId)) next.delete(propId);
+    else next.add(propId);
+    persistHiddenProps(next);
+  };
+
+  const visibleProperties = effectiveProperties.filter(
+    (prop) => !hiddenPropIds.has(prop.id),
+  );
 
   const handleViewChange = (mode: ItemsViewMode) => {
     setViewMode(mode);
@@ -232,6 +295,103 @@ export function SavedItemsView({
               {copy.actions.cardView}
             </button>
           </div>
+
+          {(scopeKey !== 'root' || effectiveProperties.length > 0) && (
+            <div className="sq-col-picker-anchor" ref={colPickerRef}>
+              <button
+                type="button"
+                className={`sq-icon-btn ${colPickerOpen ? 'sq-icon-btn--active' : ''}`}
+                title={`Visible ${copy.entities.propertyPlural}${
+                  effectiveProperties.length > 0
+                    ? ` (${visibleProperties.length}/${effectiveProperties.length})`
+                    : ''
+                }`}
+                aria-label={`Visible ${copy.entities.propertyPlural}`}
+                aria-expanded={colPickerOpen}
+                onClick={() => setColPickerOpen((prev) => !prev)}
+              >
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <line x1="4" y1="6" x2="20" y2="6" />
+                  <line x1="4" y1="12" x2="20" y2="12" />
+                  <line x1="4" y1="18" x2="20" y2="18" />
+                  <circle cx="8" cy="6" r="2" fill="currentColor" />
+                  <circle cx="16" cy="12" r="2" fill="currentColor" />
+                  <circle cx="10" cy="18" r="2" fill="currentColor" />
+                </svg>
+              </button>
+              {colPickerOpen && (
+                <div
+                  className="sq-col-picker-popover"
+                  role="dialog"
+                  aria-label="Visible Traits for this view"
+                >
+                  <div className="sq-col-picker-header">
+                    <span>Visible {copy.entities.propertyPlural}</span>
+                    {hiddenPropIds.size > 0 && (
+                      <button
+                        type="button"
+                        className="sq-icon-btn"
+                        title="Show all"
+                        aria-label="Show all"
+                        onClick={() => persistHiddenProps(new Set())}
+                      >
+                        <svg
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                          <circle cx="12" cy="12" r="3" />
+                        </svg>
+                      </button>
+                    )}
+                  </div>
+                  <div className="sq-col-picker-list">
+                    {effectiveProperties.length === 0 ? (
+                      <div className="sq-bin-empty" style={{ padding: '12px 8px' }}>
+                        No {copy.entities.propertyPlural.toLowerCase()} defined here yet. Add one in the {copy.entities.propertyPlural} bar above.
+                      </div>
+                    ) : (
+                      effectiveProperties.map((prop) => {
+                        const visible = !hiddenPropIds.has(prop.id);
+                        return (
+                          <label key={prop.id} className="sq-col-picker-item">
+                            <input
+                              type="checkbox"
+                              checked={visible}
+                              onChange={() => togglePropVisibility(prop.id)}
+                            />
+                            <span>{prop.label}</span>
+                            {prop.inherited && (
+                              <span className="sq-table-inherited-dot">
+                                · {prop.source_name}
+                              </span>
+                            )}
+                          </label>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
@@ -252,7 +412,7 @@ export function SavedItemsView({
               <tr>
                 <th>{copy.entities.item}</th>
                 <th>Source</th>
-                {effectiveProperties.map((prop) => (
+                {visibleProperties.map((prop) => (
                   <th key={prop.id} title={prop.inherited ? `Inherited from ${prop.source_name}` : prop.label}>
                     {prop.label}
                     {prop.inherited && (
@@ -288,7 +448,7 @@ export function SavedItemsView({
                         {platform.siteLabel}
                       </span>
                     </td>
-                    {effectiveProperties.map((prop) => (
+                    {visibleProperties.map((prop) => (
                       <td key={prop.id}>
                         {onSetPropertyValue
                           ? renderPropertyInput(item, prop, onSetPropertyValue)
@@ -326,9 +486,9 @@ export function SavedItemsView({
           {items.map((item) => {
             const platform = detectUrlPlatform(item.url);
             const propertiesSlot =
-              effectiveProperties.length > 0 && onSetPropertyValue ? (
+              visibleProperties.length > 0 && onSetPropertyValue ? (
                 <div className="sq-item-props-grid">
-                  {effectiveProperties.map((prop) => (
+                  {visibleProperties.map((prop) => (
                     <label key={prop.id} className="sq-item-prop-cell">
                       <span className="sq-item-prop-label">
                         {prop.label}

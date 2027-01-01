@@ -157,12 +157,18 @@ export function RecycleBinPopover({
   };
 
   const count = items.length;
+  const binStateClass =
+    count === 0
+      ? 'sq-bin-btn--empty'
+      : count < 5
+        ? 'sq-bin-btn--has-items'
+        : 'sq-bin-btn--full';
 
   return (
     <div className="sq-bin-anchor" ref={anchorRef}>
       <button
         type="button"
-        className={`sq-bin-btn ${open ? 'sq-bin-btn--active' : ''}`}
+        className={`sq-bin-btn ${binStateClass} ${open ? 'sq-bin-btn--active' : ''}`}
         title={copy.nav.recycleBin}
         aria-label={copy.nav.recycleBin}
         aria-expanded={open}
@@ -177,10 +183,13 @@ export function RecycleBinPopover({
           strokeWidth="1.8"
           strokeLinecap="round"
           strokeLinejoin="round"
+          className="sq-bin-svg"
           aria-hidden="true"
         >
-          <path d="M3 6h18" />
-          <path d="M8 6V4a1.5 1.5 0 0 1 1.5-1.5h5A1.5 1.5 0 0 1 16 4v2" />
+          <g className="sq-bin-lid">
+            <path d="M3 6h18" />
+            <path d="M8 6V4a1.5 1.5 0 0 1 1.5-1.5h5A1.5 1.5 0 0 1 16 4v2" />
+          </g>
           <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
           <path d="M10 11v6" />
           <path d="M14 11v6" />

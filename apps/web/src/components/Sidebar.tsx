@@ -179,30 +179,35 @@ export function Sidebar({
     await handleDropToTarget(draggedId, null);
   };
 
-  if (collapsed) {
-    return (
-      <aside
-        className="sq-sidebar sq-sidebar--rail"
-        aria-label="Collapsed sidebar icon rail"
-        onDoubleClick={handleSquirrelToggle}
-      >
-        <div className="sq-rail-top">
-          <button
-            type="button"
-            className="sq-settings-btn"
-            title={`${copy.brand.name} — ${copy.nav.expandSidebar}`}
-            aria-label={copy.nav.expandSidebar}
-            onClick={onToggleCollapse}
-          >
-            <span className="sq-workspace-dot">
-              <AcornIcon size={14} />
-            </span>
-          </button>
-          <RunningSquirrelToggle
-            collapsed={collapsed}
-            isRunning={isToggling}
-            onToggle={handleSquirrelToggle}
-          />
+  return (
+    <aside
+      className={`sq-sidebar ${collapsed ? 'sq-sidebar--rail' : ''}`}
+      aria-label={
+        collapsed ? 'Collapsed sidebar icon rail' : `${copy.brand.workspace} sidebar`
+      }
+      onDoubleClick={collapsed ? handleSquirrelToggle : undefined}
+    >
+      <div className="sq-sidebar-header">
+        <div
+          className="sq-workspace-title"
+          onClick={collapsed ? handleSquirrelToggle : undefined}
+          title={collapsed ? `${copy.brand.name} — ${copy.nav.expandSidebar}` : undefined}
+          style={collapsed ? { cursor: 'pointer' } : undefined}
+        >
+          <span className="sq-workspace-dot">
+            <AcornIcon size={14} />
+          </span>
+          {!collapsed && <span>{copy.brand.name}</span>}
+        </div>
+        <RunningSquirrelToggle
+          collapsed={collapsed}
+          isRunning={isToggling}
+          onToggle={handleSquirrelToggle}
+        />
+      </div>
+
+      {collapsed ? (
+        <div className="sq-rail-top" style={{ flex: 1 }}>
           <button
             type="button"
             className={`sq-settings-btn ${!settingsOpen && selectedId === null ? 'sq-settings-btn--active' : ''}`}
@@ -213,43 +218,8 @@ export function Sidebar({
             <AcornIcon size={16} />
           </button>
         </div>
-        <div className="sq-rail-bottom">
-          <NotificationPanel notificationsState={notificationsState} />
-          <RecycleBinPopover
-            trashState={trashState}
-            onRestore={onRestoreTrash}
-            onDeleteTrash={onDeleteTrash}
-            onEmptyTrash={onEmptyTrash}
-          />
-          <button
-            type="button"
-            className={`sq-settings-btn ${settingsOpen ? 'sq-settings-btn--active' : ''}`}
-            title="Settings"
-            aria-label="Open Settings"
-            onClick={onOpenSettings}
-          >
-            <span className="sq-gear-icon" aria-hidden="true">⚙</span>
-          </button>
-        </div>
-      </aside>
-    );
-  }
-
-  return (
-    <aside className="sq-sidebar" aria-label={`${copy.brand.workspace} sidebar`}>
-      <div className="sq-sidebar-header">
-        <div className="sq-workspace-title">
-          <span className="sq-workspace-dot">
-            <AcornIcon size={14} />
-          </span>
-          <span>{copy.brand.name}</span>
-        </div>
-        <RunningSquirrelToggle
-          collapsed={collapsed}
-          isRunning={isToggling}
-          onToggle={handleSquirrelToggle}
-        />
-      </div>
+      ) : (
+        <>
 
       <div className="sq-sidebar-actions">
         <button
@@ -272,56 +242,7 @@ export function Sidebar({
         >
           {copy.actions.newList}
         </button>
-        <button
-          type="button"
-          className={`sq-icon-btn ${quickSelectMode ? 'sq-icon-btn--active' : ''}`}
-          title={copy.actions.quickSelect}
-          aria-label={copy.actions.quickSelect}
-          aria-pressed={quickSelectMode}
-          onClick={() => {
-            setQuickSelectMode((prev) => !prev);
-            setCheckedIds(new Set());
-          }}
-        >
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <rect x="3" y="3" width="18" height="18" rx="3" />
-            <path d="m9 12 2 2 4-4" />
-          </svg>
-        </button>
       </div>
-
-      {quickSelectMode && (
-        <div className="sq-bulk-bar">
-          <span className="sq-bulk-count">{checkedIds.size} selected</span>
-          <div className="sq-bulk-actions">
-            <button
-              type="button"
-              className="sq-btn sq-btn-danger sq-btn-xs"
-              disabled={bulkDeleting || checkedIds.size === 0}
-              onClick={() => void handleBulkDelete()}
-            >
-              {copy.actions.delete}
-            </button>
-            <button
-              type="button"
-              className="sq-btn sq-btn-ghost sq-btn-xs"
-              onClick={() => setCheckedIds(new Set())}
-            >
-              {copy.actions.clearSelection}
-            </button>
-          </div>
-        </div>
-      )}
 
       {creatingRootType && (
         <form ref={rootFormRef} className="sq-inline-form" onSubmit={handleRootSubmit}>
@@ -386,7 +307,58 @@ export function Sidebar({
           <span className="sq-tree-name">{copy.nav.allSaved}</span>
         </div>
 
-        <div className="sq-tree-section-label">{copy.nav.sectionLabel}</div>
+        <div className="sq-tree-section-row">
+          <div className="sq-tree-section-label">{copy.nav.sectionLabel}</div>
+          <button
+            type="button"
+            className={`sq-icon-btn ${quickSelectMode ? 'sq-icon-btn--active' : ''}`}
+            title={copy.actions.quickSelect}
+            aria-label={copy.actions.quickSelect}
+            aria-pressed={quickSelectMode}
+            onClick={() => {
+              setQuickSelectMode((prev) => !prev);
+              setCheckedIds(new Set());
+            }}
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="3" width="18" height="18" rx="3" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+          </button>
+        </div>
+
+        {quickSelectMode && (
+          <div className="sq-bulk-bar">
+            <span className="sq-bulk-count">{checkedIds.size} selected</span>
+            <div className="sq-bulk-actions">
+              <button
+                type="button"
+                className="sq-btn sq-btn-danger sq-btn-xs"
+                disabled={bulkDeleting || checkedIds.size === 0}
+                onClick={() => void handleBulkDelete()}
+              >
+                {copy.actions.delete}
+              </button>
+              <button
+                type="button"
+                className="sq-btn sq-btn-ghost sq-btn-xs"
+                onClick={() => setCheckedIds(new Set())}
+              >
+                {copy.actions.clearSelection}
+              </button>
+            </div>
+          </div>
+        )}
 
         {loading && nodes.length === 0 ? (
           <div className="sq-tree-row" style={{ cursor: 'default' }}>
@@ -436,12 +408,15 @@ export function Sidebar({
           </div>
         )}
       </div>
+        </>
+      )}
 
       <div className="sq-sidebar-footer">
         <NotificationPanel notificationsState={notificationsState} />
         <RecycleBinPopover
           trashState={trashState}
           onRestore={onRestoreTrash}
+          onDeleteTrash={onDeleteTrash}
           onEmptyTrash={onEmptyTrash}
         />
         <button

@@ -575,12 +575,13 @@ export function App() {
 
                 {shouldLoadItems && (
                   <SavedItemsView
+                    scopeKey={activeNode?.id ?? 'root'}
                     items={itemsState.items}
                     loading={itemsState.loading}
                     sourceFilter={sourceFilter}
                     searchQuery={searchQuery}
                     effectiveProperties={
-                      isListView ? effectiveProps.properties : []
+                      activeNode ? effectiveProps.properties : []
                     }
                     emptyHint={
                       isListView
