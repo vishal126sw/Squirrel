@@ -2,6 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   createSquirrelApiClient,
   type FolderTreeNode,
+  type MoveCollisionResolution,
+  type MoveInheritanceStrategy,
+  type MovePreviewResponse,
   type RestoreTrashTarget,
 } from '@squirrel/core';
 import { copy } from '@squirrel/ui';
@@ -19,6 +22,7 @@ import {
 import { BreadcrumbBar } from './components/BreadcrumbBar';
 import { FolderWorkspace } from './components/FolderWorkspace';
 import { GlobalSearchModal } from './components/GlobalSearchModal';
+import { MoveConfirmModal } from './components/MoveConfirmModal';
 import { NodeIcon } from './components/Icons';
 import { InheritPromptModal } from './components/InheritPromptModal';
 import { PropertiesPanel } from './components/PropertiesPanel';
@@ -59,6 +63,12 @@ export function App() {
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [globalSearchOpen, setGlobalSearchOpen] = useState<boolean>(false);
+  const [pendingMove, setPendingMove] = useState<{
+    itemIds: string[];
+    targetParentId: string | null;
+    preview: MovePreviewResponse;
+  } | null>(null);
+  const [committingMove, setCommittingMove] = useState<boolean>(false);
   const [apiHealthy, setApiHealthy] = useState<boolean | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [inheritPrompt, setInheritPrompt] = useState<{
@@ -310,21 +320,81 @@ export function App() {
     }
   };
 
-  const handleMoveNode = async (id: string, parentId: string | null) => {
-    setActionError(null);
-    const current = tree.findNode(id);
-    if (current && (current.parent_id ?? null) === parentId) {
-      return;
-    }
+  const commitMoveAction = async (
+    itemIds: string[],
+    targetParentId: string | null,
+    strategy: MoveInheritanceStrategy,
+    resolveCollisions: MoveCollisionResolution = 'keep_existing',
+  ) => {
+    setCommittingMove(true);
     try {
-      await tree.moveNode(id, parentId);
+      await apiClient.commit_move({
+        item_ids: itemIds,
+        target_parent_id: targetParentId,
+        strategy,
+        resolve_collisions: resolveCollisions,
+      });
+      await tree.refresh();
       await rootLists.refresh();
+      await effectiveProps.refresh();
+      await itemsState.refresh();
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : 'Could not move selected items.',
+      );
+      await tree.refresh();
+    } finally {
+      setCommittingMove(false);
+    }
+  };
+
+  const handleMoveNodes = async (ids: string[], parentId: string | null) => {
+    setActionError(null);
+    const filteredIds = ids.filter((id) => {
+      const current = tree.findNode(id);
+      return !current || (current.parent_id ?? null) !== parentId;
+    });
+    if (filteredIds.length === 0) return;
+
+    try {
+      const preview = await apiClient.preview_move({
+        item_ids: filteredIds,
+        target_parent_id: parentId,
+      });
+      if (preview.circular_error) {
+        setActionError(preview.circular_error);
+        notifications.push('warning', preview.circular_error);
+        return;
+      }
+      if (preview.requires_confirmation) {
+        setPendingMove({
+          itemIds: filteredIds,
+          targetParentId: parentId,
+          preview,
+        });
+        return;
+      }
+      await commitMoveAction(filteredIds, parentId, 'merge', 'keep_existing');
     } catch (err) {
       setActionError(
         err instanceof Error ? err.message : 'Could not move item to that folder.',
       );
       await tree.refresh();
     }
+  };
+
+  const handleBulkDeleteNodes = async (ids: string[]) => {
+    setActionError(null);
+    for (const id of ids) {
+      await tree.deleteNode(id);
+      if (selectedId === id) {
+        setSelectedId(null);
+        navigateToRoute({ view: 'home' }, true);
+      }
+    }
+    await rootLists.refresh();
+    await itemsState.refresh();
+    await trash.refresh();
   };
 
   const handleDeleteNode = async (id: string) => {
@@ -339,8 +409,11 @@ export function App() {
     await trash.refresh();
   };
 
-  const handleRestoreTrash = async (targets: RestoreTrashTarget[]) => {
-    const res = await trash.restoreItems(targets);
+  const handleRestoreTrash = async (
+    targets: RestoreTrashTarget[],
+    includeChildren: boolean,
+  ) => {
+    const res = await trash.restoreItems(targets, { includeChildren });
     await tree.refresh();
     await rootLists.refresh();
     await itemsState.refresh();
@@ -352,6 +425,14 @@ export function App() {
         `Restored ${movedToRoot.map((m) => m.name).join(', ')} to root because its original parent is still deleted.`,
       );
     }
+  };
+
+  const handleDeleteTrash = async (targets: RestoreTrashTarget[]) => {
+    await trash.deleteItems(targets);
+  };
+
+  const handleEmptyTrash = async () => {
+    await trash.emptyTrash();
   };
 
   const handleJumpToNodeId = (nodeId: string | null) => {
@@ -405,9 +486,12 @@ export function App() {
         onCreateNode={handleCreateNode}
         onRenameNode={handleRenameNode}
         onSetNodeIcon={handleSetNodeIcon}
-        onMoveNode={handleMoveNode}
+        onMoveNodes={handleMoveNodes}
         onDeleteNode={handleDeleteNode}
+        onBulkDeleteNodes={handleBulkDeleteNodes}
         onRestoreTrash={handleRestoreTrash}
+        onDeleteTrash={handleDeleteTrash}
+        onEmptyTrash={handleEmptyTrash}
       />
 
       <main className="sq-main">
@@ -542,6 +626,24 @@ export function App() {
         onSelectAcorn={(hit) => handleJumpToNodeId(hit.list_id)}
         onSelectTrait={(hit) => handleJumpToNodeId(hit.owner_id)}
       />
+
+      {pendingMove && (
+        <MoveConfirmModal
+          preview={pendingMove.preview}
+          submitting={committingMove}
+          onConfirm={(strategy, resolveCollisions) => {
+            const m = pendingMove;
+            setPendingMove(null);
+            void commitMoveAction(
+              m.itemIds,
+              m.targetParentId,
+              strategy,
+              resolveCollisions,
+            );
+          }}
+          onCancel={() => setPendingMove(null)}
+        />
+      )}
     </div>
   );
 }

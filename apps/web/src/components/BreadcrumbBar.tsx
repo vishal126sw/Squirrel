@@ -100,7 +100,6 @@ export function BreadcrumbBar({
             <path d="m21 21-4.3-4.3" />
           </svg>
           <span className="sq-search-trigger-label">{copy.nav.globalSearch}</span>
-          <kbd className="sq-search-trigger-kbd">⌘K</kbd>
         </button>
 
         <span className="sq-status-pill">

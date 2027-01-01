@@ -33,9 +33,12 @@ export interface SidebarProps {
   ) => Promise<void>;
   onRenameNode: (id: string, name: string) => Promise<void>;
   onSetNodeIcon: (id: string, iconToken: string | null) => Promise<void>;
-  onMoveNode: (id: string, parentId: string | null) => Promise<void>;
+  onMoveNodes: (ids: string[], parentId: string | null) => Promise<void>;
   onDeleteNode: (id: string) => Promise<void>;
-  onRestoreTrash: (targets: RestoreTrashTarget[]) => Promise<void>;
+  onBulkDeleteNodes: (ids: string[]) => Promise<void>;
+  onRestoreTrash: (targets: RestoreTrashTarget[], includeChildren: boolean) => Promise<void>;
+  onDeleteTrash: (targets: RestoreTrashTarget[]) => Promise<void>;
+  onEmptyTrash: () => Promise<void>;
 }
 
 export function Sidebar({
@@ -56,9 +59,12 @@ export function Sidebar({
   onCreateNode,
   onRenameNode,
   onSetNodeIcon,
-  onMoveNode,
+  onMoveNodes,
   onDeleteNode,
+  onBulkDeleteNodes,
   onRestoreTrash,
+  onDeleteTrash,
+  onEmptyTrash,
 }: SidebarProps) {
   const [creatingRootType, setCreatingRootType] =
     useState<CollectionNodeType | null>(null);
@@ -66,6 +72,9 @@ export function Sidebar({
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [rootDropActive, setRootDropActive] = useState<boolean>(false);
+  const [quickSelectMode, setQuickSelectMode] = useState<boolean>(false);
+  const [checkedIds, setCheckedIds] = useState<Set<string>>(new Set());
+  const [bulkDeleting, setBulkDeleting] = useState<boolean>(false);
   const rootFormRef = useRef<HTMLFormElement | null>(null);
   const [isToggling, setIsToggling] = useState<boolean>(false);
   const toggleTimerRef = useRef<number | null>(null);
@@ -120,13 +129,39 @@ export function Sidebar({
     }
   };
 
+  const toggleCheck = (id: string) => {
+    setCheckedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const handleBulkDelete = async () => {
+    const ids = Array.from(checkedIds);
+    if (ids.length === 0) return;
+    setBulkDeleting(true);
+    try {
+      await onBulkDeleteNodes(ids);
+      setCheckedIds(new Set());
+      setQuickSelectMode(false);
+    } finally {
+      setBulkDeleting(false);
+    }
+  };
+
   const handleDropToTarget = async (
     draggedId: string,
     targetParentId: string | null,
   ) => {
     setDraggingId(null);
     setRootDropActive(false);
-    await onMoveNode(draggedId, targetParentId);
+    const idsToMove =
+      quickSelectMode && checkedIds.has(draggedId) && checkedIds.size > 0
+        ? Array.from(checkedIds)
+        : [draggedId];
+    await onMoveNodes(idsToMove, targetParentId);
   };
 
   const handleRootDragOver = (event: DragEvent<HTMLDivElement>) => {
@@ -180,7 +215,12 @@ export function Sidebar({
         </div>
         <div className="sq-rail-bottom">
           <NotificationPanel notificationsState={notificationsState} />
-          <RecycleBinPopover trashState={trashState} onRestore={onRestoreTrash} />
+          <RecycleBinPopover
+            trashState={trashState}
+            onRestore={onRestoreTrash}
+            onDeleteTrash={onDeleteTrash}
+            onEmptyTrash={onEmptyTrash}
+          />
           <button
             type="button"
             className={`sq-settings-btn ${settingsOpen ? 'sq-settings-btn--active' : ''}`}
@@ -232,7 +272,56 @@ export function Sidebar({
         >
           {copy.actions.newList}
         </button>
+        <button
+          type="button"
+          className={`sq-icon-btn ${quickSelectMode ? 'sq-icon-btn--active' : ''}`}
+          title={copy.actions.quickSelect}
+          aria-label={copy.actions.quickSelect}
+          aria-pressed={quickSelectMode}
+          onClick={() => {
+            setQuickSelectMode((prev) => !prev);
+            setCheckedIds(new Set());
+          }}
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+        </button>
       </div>
+
+      {quickSelectMode && (
+        <div className="sq-bulk-bar">
+          <span className="sq-bulk-count">{checkedIds.size} selected</span>
+          <div className="sq-bulk-actions">
+            <button
+              type="button"
+              className="sq-btn sq-btn-danger sq-btn-xs"
+              disabled={bulkDeleting || checkedIds.size === 0}
+              onClick={() => void handleBulkDelete()}
+            >
+              {copy.actions.delete}
+            </button>
+            <button
+              type="button"
+              className="sq-btn sq-btn-ghost sq-btn-xs"
+              onClick={() => setCheckedIds(new Set())}
+            >
+              {copy.actions.clearSelection}
+            </button>
+          </div>
+        </div>
+      )}
 
       {creatingRootType && (
         <form ref={rootFormRef} className="sq-inline-form" onSubmit={handleRootSubmit}>
@@ -312,6 +401,9 @@ export function Sidebar({
               selectedId={settingsOpen ? null : selectedId}
               defaultNodeId={defaultNodeId}
               draggingId={draggingId}
+              quickSelectMode={quickSelectMode}
+              checkedIds={checkedIds}
+              onToggleCheck={toggleCheck}
               canDropOn={canDropOn}
               onSelect={onSelectNode}
               onSetDefault={onSetDefault}
@@ -347,7 +439,11 @@ export function Sidebar({
 
       <div className="sq-sidebar-footer">
         <NotificationPanel notificationsState={notificationsState} />
-        <RecycleBinPopover trashState={trashState} onRestore={onRestoreTrash} />
+        <RecycleBinPopover
+          trashState={trashState}
+          onRestore={onRestoreTrash}
+          onEmptyTrash={onEmptyTrash}
+        />
         <button
           type="button"
           className={`sq-settings-btn ${

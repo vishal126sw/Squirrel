@@ -61,6 +61,9 @@ export const copy = {
     add: 'Add',
     undo: 'Undo',
     undoSelected: 'Undo Selected',
+    quickSelect: 'Quick Select',
+    clearSelection: 'Clear',
+    confirmMove: 'Confirm Move',
   },
   placeholders: {
     url: 'Paste an Instagram Reel, YouTube, GitHub, X, or web URL…',

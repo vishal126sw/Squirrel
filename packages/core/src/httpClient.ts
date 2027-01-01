@@ -11,6 +11,7 @@ import type {
   CreateListRequest,
   DeleteItemResponse,
   DeleteListResponse,
+  EmptyTrashResponse,
   FolderTreeResponse,
   GlobalSearchParams,
   GlobalSearchResponse,
@@ -20,6 +21,10 @@ import type {
   ListItemsParams,
   ListItemsResponse,
   ListRecord,
+  MoveCommitRequest,
+  MoveCommitResponse,
+  MovePreviewRequest,
+  MovePreviewResponse,
   RestoreTrashRequest,
   RestoreTrashResponse,
   SaveItemRequest,
@@ -260,12 +265,39 @@ export function createSquirrelApiClient(
       });
     },
 
+    delete_trash_items(input: RestoreTrashRequest): Promise<EmptyTrashResponse> {
+      return request<EmptyTrashResponse>('/v1/trash/delete', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      });
+    },
+
+    empty_trash(): Promise<EmptyTrashResponse> {
+      return request<EmptyTrashResponse>('/v1/trash', {
+        method: 'DELETE',
+      });
+    },
+
     global_search(params: GlobalSearchParams): Promise<GlobalSearchResponse> {
       const qs = buildQuery({
         q: params.q,
         types: params.types && params.types.length > 0 ? params.types.join(',') : undefined,
       });
       return request<GlobalSearchResponse>(`/v1/search${qs}`);
+    },
+
+    preview_move(input: MovePreviewRequest): Promise<MovePreviewResponse> {
+      return request<MovePreviewResponse>('/v1/moves/preview', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      });
+    },
+
+    commit_move(input: MoveCommitRequest): Promise<MoveCommitResponse> {
+      return request<MoveCommitResponse>('/v1/moves/commit', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      });
     },
   };
 }

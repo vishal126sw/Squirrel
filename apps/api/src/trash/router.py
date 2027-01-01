@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from src.db.session import get_db
 from src.trash import service
 from src.trash.schemas import (
+    EmptyTrashResponse,
     RestoreTrashRequest,
     RestoreTrashResponse,
     TrashListResponse,
@@ -35,3 +36,24 @@ def restore_trash_items(
     db: Session = Depends(get_db),
 ) -> RestoreTrashResponse:
     return service.restore_trash_items(db, payload)
+
+
+@router.delete(
+    "",
+    operation_id="empty_trash",
+    response_model=EmptyTrashResponse,
+)
+def empty_trash(db: Session = Depends(get_db)) -> EmptyTrashResponse:
+    return service.empty_trash(db)
+
+
+@router.post(
+    "/delete",
+    operation_id="delete_trash_items",
+    response_model=EmptyTrashResponse,
+)
+def delete_trash_items(
+    payload: RestoreTrashRequest,
+    db: Session = Depends(get_db),
+) -> EmptyTrashResponse:
+    return service.delete_trash_items(db, payload)

@@ -200,6 +200,7 @@ export interface TrashItem {
   entity_type: TrashEntityType;
   parent_id: string | null;
   icon_token: string | null;
+  deleted_children_count: number;
   deleted_at: string;
 }
 
@@ -214,6 +215,7 @@ export interface RestoreTrashTarget {
 
 export interface RestoreTrashRequest {
   items: RestoreTrashTarget[];
+  include_children?: boolean;
 }
 
 export interface RestoredTrashItem {
@@ -227,6 +229,10 @@ export interface RestoredTrashItem {
 export interface RestoreTrashResponse {
   restored: RestoredTrashItem[];
   not_found: string[];
+}
+
+export interface EmptyTrashResponse {
+  deleted_count: number;
 }
 
 export type GlobalSearchEntityType = 'stashes' | 'collections' | 'acorns' | 'traits';
@@ -298,6 +304,55 @@ export interface GlobalSearchResponse {
   traits: SearchTraitHit[];
 }
 
+export type MoveInheritanceStrategy = 'merge' | 'drop_old' | 'detach_inheritance';
+export type MoveCollisionResolution = 'keep_existing' | 'adopt_target';
+
+export interface MovePreviewRequest {
+  item_ids: string[];
+  target_parent_id: string | null;
+}
+
+export interface MovePreviewItem {
+  id: string;
+  name: string;
+  item_type: CollectionNodeType;
+  own_trait_count: number;
+  descendant_count: number;
+}
+
+export interface MoveTraitCollision {
+  key: string;
+  existing_label: string;
+  existing_type: PropertyDefinition['type'];
+  target_label: string;
+  target_type: PropertyDefinition['type'];
+  type_mismatch: boolean;
+}
+
+export interface MovePreviewResponse {
+  requires_confirmation: boolean;
+  circular_error: string | null;
+  target_name: string | null;
+  incoming_traits: PropertyDefinition[];
+  affected_items: MovePreviewItem[];
+  collisions: MoveTraitCollision[];
+  total_affected_descendants: number;
+}
+
+export interface MoveCommitRequest {
+  item_ids: string[];
+  target_parent_id: string | null;
+  strategy: MoveInheritanceStrategy;
+  resolve_collisions?: MoveCollisionResolution;
+}
+
+export interface MoveCommitResponse {
+  moved_ids: string[];
+  target_parent_id: string | null;
+  strategy: MoveInheritanceStrategy;
+  dropped_trait_count: number;
+}
+
 export interface SquirrelApiClient {
   /** `GET /health` */
   health_check(): Promise<HealthResponse>;
@@ -359,6 +414,18 @@ export interface SquirrelApiClient {
   /** `POST /v1/trash/restore` — Scope: `write:items` */
   restore_trash_items(input: RestoreTrashRequest): Promise<RestoreTrashResponse>;
 
+  /** `POST /v1/trash/delete` — Scope: `write:items` */
+  delete_trash_items(input: RestoreTrashRequest): Promise<EmptyTrashResponse>;
+
+  /** `DELETE /v1/trash` — Scope: `write:items` */
+  empty_trash(): Promise<EmptyTrashResponse>;
+
   /** `GET /v1/search` — Scope: `read:items` */
   global_search(params: GlobalSearchParams): Promise<GlobalSearchResponse>;
+
+  /** `POST /v1/moves/preview` — Scope: `read:items` */
+  preview_move(input: MovePreviewRequest): Promise<MovePreviewResponse>;
+
+  /** `POST /v1/moves/commit` — Scope: `write:items` */
+  commit_move(input: MoveCommitRequest): Promise<MoveCommitResponse>;
 }

@@ -16,6 +16,7 @@ class TrashItem(BaseModel):
     entity_type: TrashEntityType
     parent_id: str | None = None
     icon_token: str | None = None
+    deleted_children_count: int = 0
     deleted_at: datetime
 
 
@@ -30,6 +31,7 @@ class RestoreTrashTarget(BaseModel):
 
 class RestoreTrashRequest(BaseModel):
     items: list[RestoreTrashTarget] = Field(..., min_length=1, max_length=200)
+    include_children: bool = False
 
 
 class RestoredTrashItem(BaseModel):
@@ -43,3 +45,7 @@ class RestoredTrashItem(BaseModel):
 class RestoreTrashResponse(BaseModel):
     restored: list[RestoredTrashItem]
     not_found: list[str]
+
+
+class EmptyTrashResponse(BaseModel):
+    deleted_count: int

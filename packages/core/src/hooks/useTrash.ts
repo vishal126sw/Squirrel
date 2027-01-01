@@ -7,6 +7,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import type {
+  EmptyTrashResponse,
   RestoreTrashResponse,
   RestoreTrashTarget,
   SquirrelApiClient,
@@ -19,7 +20,12 @@ export interface UseTrashResult {
   restoring: boolean;
   error: string | null;
   refresh: () => Promise<void>;
-  restoreItems: (targets: RestoreTrashTarget[]) => Promise<RestoreTrashResponse>;
+  restoreItems: (
+    targets: RestoreTrashTarget[],
+    options?: { includeChildren?: boolean },
+  ) => Promise<RestoreTrashResponse>;
+  deleteItems: (targets: RestoreTrashTarget[]) => Promise<EmptyTrashResponse>;
+  emptyTrash: () => Promise<EmptyTrashResponse>;
 }
 
 export function useTrash(client: SquirrelApiClient): UseTrashResult {
@@ -46,11 +52,17 @@ export function useTrash(client: SquirrelApiClient): UseTrashResult {
   }, [refresh]);
 
   const restoreItems = useCallback(
-    async (targets: RestoreTrashTarget[]): Promise<RestoreTrashResponse> => {
+    async (
+      targets: RestoreTrashTarget[],
+      options?: { includeChildren?: boolean },
+    ): Promise<RestoreTrashResponse> => {
       setRestoring(true);
       setError(null);
       try {
-        const res = await client.restore_trash_items({ items: targets });
+        const res = await client.restore_trash_items({
+          items: targets,
+          include_children: options?.includeChildren ?? false,
+        });
         await refresh();
         return res;
       } catch (err) {
@@ -65,6 +77,43 @@ export function useTrash(client: SquirrelApiClient): UseTrashResult {
     [client, refresh],
   );
 
+  const deleteItems = useCallback(
+    async (targets: RestoreTrashTarget[]): Promise<EmptyTrashResponse> => {
+      setRestoring(true);
+      setError(null);
+      try {
+        const res = await client.delete_trash_items({ items: targets });
+        await refresh();
+        return res;
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : 'Failed to delete selected items.';
+        setError(message);
+        throw err;
+      } finally {
+        setRestoring(false);
+      }
+    },
+    [client, refresh],
+  );
+
+  const emptyTrash = useCallback(async (): Promise<EmptyTrashResponse> => {
+    setRestoring(true);
+    setError(null);
+    try {
+      const res = await client.empty_trash();
+      await refresh();
+      return res;
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Failed to clear recycle bin.';
+      setError(message);
+      throw err;
+    } finally {
+      setRestoring(false);
+    }
+  }, [client, refresh]);
+
   return {
     items,
     loading,
@@ -72,5 +121,7 @@ export function useTrash(client: SquirrelApiClient): UseTrashResult {
     error,
     refresh,
     restoreItems,
+    deleteItems,
+    emptyTrash,
   };
 }

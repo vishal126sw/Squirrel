@@ -121,7 +121,6 @@ export function GlobalSearchModal({
               ✕
             </button>
           )}
-          <kbd className="sq-cmd-kbd">Esc</kbd>
         </div>
 
         <div className="sq-cmd-filters">

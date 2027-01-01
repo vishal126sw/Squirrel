@@ -544,14 +544,25 @@ paths:
                     type: array
                     items:
                       type: object
-                      required: [id, name, entity_type, parent_id, icon_token, deleted_at]
+                      required: [id, name, entity_type, parent_id, icon_token, deleted_children_count, deleted_at]
                       properties:
                         id: { type: string }
                         name: { type: string }
                         entity_type: { type: string, enum: [stash, collection] }
                         parent_id: { type: [string, "null"] }
                         icon_token: { type: [string, "null"] }
+                        deleted_children_count: { type: integer }
                         deleted_at: { type: string, format: date-time }
+    delete:
+      operationId: empty_trash
+      tags: [trash]
+      summary: Permanently delete all items in the Recycle Bin
+      security:
+        - UserJWT: []
+        - PersonalAccessToken: ["write:items"]
+      responses:
+        "200":
+          description: Recycle Bin emptied.
 
   /v1/trash/restore:
     post:
@@ -581,6 +592,34 @@ paths:
         "200":
           description: Restore summary.
 
+  /v1/trash/delete:
+    post:
+      operationId: delete_trash_items
+      tags: [trash]
+      summary: Permanently delete selected Stashes and Collections from the Recycle Bin
+      security:
+        - UserJWT: []
+        - PersonalAccessToken: ["write:items"]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                items:
+                  type: array
+                  items:
+                    type: object
+                    required: [entity_type, id]
+                    properties:
+                      entity_type: { type: string, enum: [stash, collection] }
+                      id: { type: string }
+      responses:
+        "200":
+          description: Selected items permanently deleted.
+
   /v1/search:
     get:
       operationId: global_search
@@ -601,6 +640,62 @@ paths:
       responses:
         "200":
           description: Grouped search results with breadcrumbs and snippets.
+
+  /v1/moves/preview:
+    post:
+      operationId: preview_move
+      tags: [moves]
+      summary: Preview Trait inheritance, collisions, and descendant impact before moving Stashes/Collections
+      security:
+        - UserJWT: []
+        - PersonalAccessToken: ["read:items"]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [item_ids, target_parent_id]
+              properties:
+                item_ids:
+                  type: array
+                  items: { type: string }
+                target_parent_id:
+                  type: [string, "null"]
+      responses:
+        "200":
+          description: Move preview summary.
+
+  /v1/moves/commit:
+    post:
+      operationId: commit_move
+      tags: [moves]
+      summary: Atomically move Stashes/Collections with a chosen Trait inheritance strategy
+      security:
+        - UserJWT: []
+        - PersonalAccessToken: ["write:items"]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [item_ids, target_parent_id, strategy]
+              properties:
+                item_ids:
+                  type: array
+                  items: { type: string }
+                target_parent_id:
+                  type: [string, "null"]
+                strategy:
+                  type: string
+                  enum: [merge, drop_old, detach_inheritance]
+                resolve_collisions:
+                  type: string
+                  enum: [keep_existing, adopt_target]
+      responses:
+        "200":
+          description: Move committed.
 
 components:
   securitySchemes:

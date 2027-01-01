@@ -17,6 +17,9 @@ export interface FolderTreeNodeProps {
   selectedId: string | null;
   defaultNodeId: string | null;
   draggingId: string | null;
+  quickSelectMode: boolean;
+  checkedIds: Set<string>;
+  onToggleCheck: (id: string) => void;
   canDropOn: (draggedId: string, targetFolderId: string) => boolean;
   onSelect: (node: TreeNode) => void;
   onSetDefault: (id: string | null) => void;
@@ -39,6 +42,9 @@ export function FolderTreeNode({
   selectedId,
   defaultNodeId,
   draggingId,
+  quickSelectMode,
+  checkedIds,
+  onToggleCheck,
   canDropOn,
   onSelect,
   onSetDefault,
@@ -286,6 +292,17 @@ export function FolderTreeNode({
             }
           }}
         >
+          {quickSelectMode && (
+            <input
+              type="checkbox"
+              className="sq-tree-checkbox"
+              checked={checkedIds.has(node.id)}
+              aria-label={`Select ${node.name}`}
+              onClick={(e) => e.stopPropagation()}
+              onChange={() => onToggleCheck(node.id)}
+            />
+          )}
+
           <button
             type="button"
             className={`sq-tree-chevron ${
@@ -578,6 +595,9 @@ export function FolderTreeNode({
               selectedId={selectedId}
               defaultNodeId={defaultNodeId}
               draggingId={draggingId}
+              quickSelectMode={quickSelectMode}
+              checkedIds={checkedIds}
+              onToggleCheck={onToggleCheck}
               canDropOn={canDropOn}
               onSelect={onSelect}
               onSetDefault={onSetDefault}
