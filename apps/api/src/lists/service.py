@@ -116,7 +116,7 @@ def list_collections(
     if item_type is not None:
         stmt = stmt.where(ListModel.item_type == item_type)
 
-    stmt = stmt.order_by(ListModel.item_type.asc(), ListModel.name.asc())
+    stmt = stmt.order_by(ListModel.item_type.desc(), ListModel.name.asc())
     rows = db.execute(stmt).scalars().all()
     return ListCollectionsResponse(
         lists=[_to_record(row, counts.get(row.id, 0)) for row in rows]
@@ -129,7 +129,7 @@ def get_folder_tree(db: Session) -> FolderTreeResponse:
         db.execute(
             select(ListModel)
             .where(ListModel.is_deleted.is_(False))
-            .order_by(ListModel.item_type.asc(), ListModel.name.asc())
+            .order_by(ListModel.item_type.desc(), ListModel.name.asc())
         )
         .scalars()
         .all()

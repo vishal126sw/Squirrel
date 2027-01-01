@@ -1,20 +1,30 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type DragEvent, type FormEvent } from 'react';
 import type { CollectionNodeType, FolderTreeNode as TreeNode } from '@squirrel/core';
+import type { UseNotificationsResult } from '@squirrel/core/hooks';
 import { FolderTreeNode } from './FolderTreeNode';
+import { NotificationPanel } from './NotificationPanel';
 
 export interface SidebarProps {
   collapsed: boolean;
   nodes: TreeNode[];
   selectedId: string | null;
+  defaultNodeId: string | null;
+  settingsOpen: boolean;
   loading: boolean;
+  notificationsState: UseNotificationsResult;
+  canDropOn: (draggedId: string, targetFolderId: string) => boolean;
   onToggleCollapse: () => void;
   onSelectAll: () => void;
   onSelectNode: (node: TreeNode) => void;
+  onSetDefault: (id: string | null) => void;
+  onOpenSettings: () => void;
   onCreateNode: (
     parentId: string | null,
     itemType: CollectionNodeType,
     name: string,
   ) => Promise<void>;
+  onRenameNode: (id: string, name: string) => Promise<void>;
+  onMoveNode: (id: string, parentId: string | null) => Promise<void>;
   onDeleteNode: (id: string) => Promise<void>;
 }
 
@@ -22,17 +32,27 @@ export function Sidebar({
   collapsed,
   nodes,
   selectedId,
+  defaultNodeId,
+  settingsOpen,
   loading,
+  notificationsState,
+  canDropOn,
   onToggleCollapse,
   onSelectAll,
   onSelectNode,
+  onSetDefault,
+  onOpenSettings,
   onCreateNode,
+  onRenameNode,
+  onMoveNode,
   onDeleteNode,
 }: SidebarProps) {
   const [creatingRootType, setCreatingRootType] =
     useState<CollectionNodeType | null>(null);
   const [draftName, setDraftName] = useState<string>('');
   const [submitting, setSubmitting] = useState<boolean>(false);
+  const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [rootDropActive, setRootDropActive] = useState<boolean>(false);
 
   const handleRootSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -48,11 +68,94 @@ export function Sidebar({
     }
   };
 
+  const handleDropToTarget = async (
+    draggedId: string,
+    targetParentId: string | null,
+  ) => {
+    setDraggingId(null);
+    setRootDropActive(false);
+    await onMoveNode(draggedId, targetParentId);
+  };
+
+  const handleRootDragOver = (event: DragEvent<HTMLDivElement>) => {
+    if (!draggingId) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
+    if (!rootDropActive) setRootDropActive(true);
+  };
+
+  const handleRootDrop = async (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setRootDropActive(false);
+    const draggedId = draggingId ?? event.dataTransfer.getData('text/plain');
+    if (!draggedId) return;
+    await handleDropToTarget(draggedId, null);
+  };
+
+  if (collapsed) {
+    return (
+      <aside className="sq-sidebar sq-sidebar--rail" aria-label="Collapsed sidebar icon rail">
+        <div className="sq-rail-top">
+          <button
+            type="button"
+            className="sq-settings-btn"
+            title="Squirrel — Expand sidebar"
+            aria-label="Expand sidebar"
+            onClick={onToggleCollapse}
+          >
+            <span className="sq-workspace-dot">S</span>
+          </button>
+          <button
+            type="button"
+            className="sq-settings-btn"
+            title="Expand sidebar"
+            aria-label="Expand sidebar"
+            onClick={onToggleCollapse}
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <line x1="9" y1="3" x2="9" y2="21" />
+              <path d="m14 9 3 3-3 3" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            className={`sq-settings-btn ${!settingsOpen && selectedId === null ? 'sq-settings-btn--active' : ''}`}
+            title="All Saved"
+            aria-label="All Saved"
+            onClick={onSelectAll}
+          >
+            🗂️
+          </button>
+        </div>
+        <div className="sq-rail-bottom">
+          <NotificationPanel notificationsState={notificationsState} />
+          <button
+            type="button"
+            className={`sq-settings-btn ${settingsOpen ? 'sq-settings-btn--active' : ''}`}
+            title="Settings"
+            aria-label="Open Settings"
+            onClick={onOpenSettings}
+          >
+            ⚙
+          </button>
+        </div>
+      </aside>
+    );
+  }
+
   return (
-    <aside
-      className={`sq-sidebar ${collapsed ? 'sq-sidebar--collapsed' : ''}`}
-      aria-label="Workspace sidebar"
-    >
+    <aside className="sq-sidebar" aria-label="Workspace sidebar">
       <div className="sq-sidebar-header">
         <div className="sq-workspace-title">
           <span className="sq-workspace-dot">S</span>
@@ -62,9 +165,24 @@ export function Sidebar({
           type="button"
           className="sq-icon-btn"
           title="Collapse sidebar"
+          aria-label="Collapse sidebar"
           onClick={onToggleCollapse}
         >
-          «
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <line x1="9" y1="3" x2="9" y2="21" />
+            <path d="m16 15-3-3 3-3" />
+          </svg>
         </button>
       </div>
 
@@ -123,7 +241,9 @@ export function Sidebar({
         <div
           role="button"
           tabIndex={0}
-          className={`sq-tree-row ${selectedId === null ? 'sq-tree-row--active' : ''}`}
+          className={`sq-tree-row ${
+            !settingsOpen && selectedId === null ? 'sq-tree-row--active' : ''
+          }`}
           onClick={onSelectAll}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
@@ -150,15 +270,54 @@ export function Sidebar({
               key={node.id}
               node={node}
               depth={0}
-              selectedId={selectedId}
+              selectedId={settingsOpen ? null : selectedId}
+              defaultNodeId={defaultNodeId}
+              draggingId={draggingId}
+              canDropOn={canDropOn}
               onSelect={onSelectNode}
+              onSetDefault={onSetDefault}
               onCreateChild={(parentId, itemType, name) =>
                 onCreateNode(parentId, itemType, name)
               }
+              onRename={onRenameNode}
               onDelete={onDeleteNode}
+              onDragStartNode={setDraggingId}
+              onDragEndNode={() => {
+                setDraggingId(null);
+                setRootDropActive(false);
+              }}
+              onDropNode={handleDropToTarget}
             />
           ))
         )}
+
+        {draggingId && (
+          <div
+            className={`sq-root-dropzone ${
+              rootDropActive ? 'sq-root-dropzone--active' : ''
+            }`}
+            onDragOver={handleRootDragOver}
+            onDragLeave={() => setRootDropActive(false)}
+            onDrop={(e) => void handleRootDrop(e)}
+          >
+            Drop here to move to Root
+          </div>
+        )}
+      </div>
+
+      <div className="sq-sidebar-footer">
+        <NotificationPanel notificationsState={notificationsState} />
+        <button
+          type="button"
+          className={`sq-settings-btn ${
+            settingsOpen ? 'sq-settings-btn--active' : ''
+          }`}
+          title="Settings"
+          aria-label="Open Settings"
+          onClick={onOpenSettings}
+        >
+          ⚙
+        </button>
       </div>
     </aside>
   );

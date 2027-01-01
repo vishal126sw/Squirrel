@@ -6,3 +6,5 @@
 export * from './useFolderTree';
 export * from './useLists';
 export * from './useItems';
+export * from './useEphemeralSecret';
+export * from './useNotifications';

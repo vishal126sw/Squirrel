@@ -1,33 +1,131 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createSquirrelApiClient, type FolderTreeNode } from '@squirrel/core';
-import { useFolderTree, useItems, useLists } from '@squirrel/core/hooks';
+import {
+  useEphemeralSecret,
+  useFolderTree,
+  useItems,
+  useLists,
+  useNotifications,
+} from '@squirrel/core/hooks';
 import { BreadcrumbBar } from './components/BreadcrumbBar';
 import { FolderWorkspace } from './components/FolderWorkspace';
 import { QuickAddBar } from './components/QuickAddBar';
 import { SavedItemsView, type SourceFilter } from './components/SavedItemsView';
+import { SettingsView } from './components/SettingsView';
 import { Sidebar } from './components/Sidebar';
+import {
+  buildNodeRoute,
+  findNodeBySegments,
+  navigateToRoute,
+  parseRoute,
+} from './routing';
 
 export function App() {
   const apiClient = useMemo(() => createSquirrelApiClient(), []);
 
+  const initialRoute = useMemo(() => parseRoute(window.location.pathname), []);
+
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [defaultNodeId, setDefaultNodeId] = useState<string | null>(() => {
+    try {
+      return window.localStorage.getItem('squirrel.defaultNodeId');
+    } catch {
+      return null;
+    }
+  });
+  const [pendingRoute, setPendingRoute] = useState(
+    initialRoute.view === 'folder' || initialRoute.view === 'list'
+      ? initialRoute
+      : null,
+  );
+  const [settingsOpen, setSettingsOpen] = useState<boolean>(
+    initialRoute.view === 'settings',
+  );
   const [showBranchItems, setShowBranchItems] = useState<boolean>(false);
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [apiHealthy, setApiHealthy] = useState<boolean | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
+  useEffect(() => {
+    const handlePopState = () => {
+      const next = parseRoute(window.location.pathname);
+      if (next.view === 'settings') {
+        setSettingsOpen(true);
+        setSelectedId(null);
+        setPendingRoute(null);
+      } else if (next.view === 'folder' || next.view === 'list') {
+        setSettingsOpen(false);
+        setPendingRoute(next);
+      } else {
+        setSettingsOpen(false);
+        setSelectedId(null);
+        setPendingRoute(null);
+      }
+      setShowBranchItems(false);
+      setActionError(null);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const geminiToken = useEphemeralSecret({ defaultTtlMinutes: 30 });
+  const notifications = useNotifications();
   const tree = useFolderTree(apiClient);
   const rootLists = useLists(apiClient, { item_type: 'list' });
 
-  const activeNode = tree.findNode(selectedId);
-  const breadcrumbPath = tree.getBreadcrumbPath(selectedId);
+  // Resolve name-based folder/list URLs once the tree has loaded,
+  // or land on the user's configured default folder/list when opening `/`.
+  useEffect(() => {
+    if (tree.nodes.length === 0) return;
+    if (pendingRoute) {
+      const match = findNodeBySegments(
+        tree.nodes,
+        pendingRoute.segments,
+        pendingRoute.view,
+      );
+      if (match) {
+        setSelectedId(match.id);
+      }
+      setPendingRoute(null);
+      return;
+    }
+    if (!settingsOpen && selectedId === null && defaultNodeId && window.location.pathname === '/') {
+      const defaultNode = tree.findNode(defaultNodeId);
+      if (defaultNode) {
+        setSelectedId(defaultNode.id);
+        const fullPath = tree.getBreadcrumbPath(defaultNode.id);
+        if (fullPath.length > 0) {
+          navigateToRoute(buildNodeRoute(fullPath), true);
+        }
+      }
+    }
+  }, [pendingRoute, tree, settingsOpen, selectedId, defaultNodeId]);
 
-  const isRootView = activeNode === null;
-  const isFolderView = activeNode?.item_type === 'folder';
-  const isListView = activeNode?.item_type === 'list';
+  const handleSetDefault = (id: string | null) => {
+    setDefaultNodeId(id);
+    try {
+      if (id) {
+        window.localStorage.setItem('squirrel.defaultNodeId', id);
+      } else {
+        window.localStorage.removeItem('squirrel.defaultNodeId');
+      }
+    } catch {
+      // Ignore storage errors in restricted browsing modes
+    }
+  };
 
-  const shouldLoadItems = isRootView || isListView || (isFolderView && showBranchItems);
+  const activeNode = settingsOpen ? null : tree.findNode(selectedId);
+  const breadcrumbPath = settingsOpen ? [] : tree.getBreadcrumbPath(selectedId);
+
+  const isRootView = !settingsOpen && activeNode === null;
+  const isFolderView = !settingsOpen && activeNode?.item_type === 'folder';
+  const isListView = !settingsOpen && activeNode?.item_type === 'list';
+
+  const shouldLoadItems =
+    !settingsOpen &&
+    (isRootView || isListView || (isFolderView && showBranchItems));
 
   const itemsState = useItems(apiClient, {
     enabled: shouldLoadItems,
@@ -57,14 +155,46 @@ export function App() {
     [tree, isFolderView, activeNode],
   );
 
+  const canDropOn = useCallback(
+    (draggedId: string, targetFolderId: string): boolean => {
+      if (draggedId === targetFolderId) return false;
+      const targetNode = tree.findNode(targetFolderId);
+      if (!targetNode || targetNode.item_type !== 'folder') return false;
+      // Prevent dropping a folder into any of its own descendants
+      if (tree.isDescendant(draggedId, targetFolderId)) return false;
+      return true;
+    },
+    [tree],
+  );
+
   const handleSelectNode = (node: FolderTreeNode) => {
+    setSettingsOpen(false);
     setSelectedId(node.id);
+    setPendingRoute(null);
     setShowBranchItems(false);
+    setActionError(null);
+    const fullPath = tree.getBreadcrumbPath(node.id);
+    navigateToRoute(
+      fullPath.length > 0
+        ? buildNodeRoute(fullPath)
+        : { view: node.item_type === 'folder' ? 'folder' : 'list', segments: [node.name] },
+    );
   };
 
   const handleSelectAll = () => {
+    setSettingsOpen(false);
     setSelectedId(null);
+    setPendingRoute(null);
     setShowBranchItems(false);
+    setActionError(null);
+    navigateToRoute({ view: 'home' });
+  };
+
+  const handleOpenSettings = () => {
+    setSettingsOpen(true);
+    setPendingRoute(null);
+    setActionError(null);
+    navigateToRoute({ view: 'settings' });
   };
 
   const handleCreateNode = async (
@@ -72,19 +202,57 @@ export function App() {
     itemType: 'folder' | 'list',
     name: string,
   ) => {
+    setActionError(null);
     const created =
       itemType === 'folder'
         ? await tree.createFolder(name, parentId)
         : await tree.createList(name, parentId);
     await rootLists.refresh();
+    setSettingsOpen(false);
     setSelectedId(created.id);
+    const parentSegments = parentId
+      ? tree.getBreadcrumbPath(parentId).map((n) => n.name)
+      : [];
+    navigateToRoute({
+      view: itemType === 'folder' ? 'folder' : 'list',
+      segments: [...parentSegments, created.name],
+    });
+  };
+
+  const handleRenameNode = async (id: string, name: string) => {
+    setActionError(null);
+    try {
+      await tree.renameNode(id, name);
+      await rootLists.refresh();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Failed to rename item.');
+    }
+  };
+
+  const handleMoveNode = async (id: string, parentId: string | null) => {
+    setActionError(null);
+    const current = tree.findNode(id);
+    if (current && (current.parent_id ?? null) === parentId) {
+      return;
+    }
+    try {
+      await tree.moveNode(id, parentId);
+      await rootLists.refresh();
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : 'Could not move item to that folder.',
+      );
+      await tree.refresh();
+    }
   };
 
   const handleDeleteNode = async (id: string) => {
+    setActionError(null);
     await tree.deleteNode(id);
     await rootLists.refresh();
     if (selectedId === id) {
       setSelectedId(null);
+      navigateToRoute({ view: 'home' }, true);
     }
     await itemsState.refresh();
   };
@@ -113,11 +281,19 @@ export function App() {
         collapsed={sidebarCollapsed}
         nodes={tree.nodes}
         selectedId={selectedId}
+        defaultNodeId={defaultNodeId}
+        settingsOpen={settingsOpen}
         loading={tree.loading}
+        notificationsState={notifications}
+        canDropOn={canDropOn}
         onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
         onSelectAll={handleSelectAll}
         onSelectNode={handleSelectNode}
+        onSetDefault={handleSetDefault}
+        onOpenSettings={handleOpenSettings}
         onCreateNode={handleCreateNode}
+        onRenameNode={handleRenameNode}
+        onMoveNode={handleMoveNode}
         onDeleteNode={handleDeleteNode}
       />
 
@@ -133,57 +309,66 @@ export function App() {
 
         <div className="sq-canvas">
           <div className="sq-canvas-inner">
-            {(tree.error || itemsState.error) && (
+            {(actionError || tree.error || itemsState.error) && (
               <div className="sq-banner-error">
-                {tree.error ?? itemsState.error}
+                {actionError ?? tree.error ?? itemsState.error}
               </div>
             )}
 
-            <QuickAddBar
-              fixedListId={isListView ? activeNode.id : null}
-              availableLists={branchLists}
-              onSaveItem={handleSaveItem}
-            />
-
-            {(isRootView || isFolderView) && (
-              <FolderWorkspace
-                folder={isFolderView ? activeNode : null}
-                childNodes={isFolderView ? activeNode.children : tree.nodes}
-                showBranchItems={showBranchItems}
-                onToggleBranchItems={() => setShowBranchItems((prev) => !prev)}
-                onSelectNode={handleSelectNode}
-                onCreateChild={handleCreateNode}
+            {settingsOpen ? (
+              <SettingsView
+                geminiToken={geminiToken}
+                notifications={notifications}
               />
-            )}
+            ) : (
+              <>
+                <QuickAddBar
+                  fixedListId={isListView ? activeNode.id : null}
+                  availableLists={branchLists}
+                  onSaveItem={handleSaveItem}
+                />
 
-            {isListView && (
-              <div className="sq-page-header">
-                <div>
-                  <h1 className="sq-page-title">📑 {activeNode.name}</h1>
-                  <p className="sq-page-subtitle">
-                    {activeNode.description ||
-                      `${activeNode.item_count} saved item(s) in this list`}
-                  </p>
-                </div>
-              </div>
-            )}
+                {(isRootView || isFolderView) && (
+                  <FolderWorkspace
+                    folder={isFolderView ? activeNode : null}
+                    childNodes={isFolderView ? activeNode.children : tree.nodes}
+                    showBranchItems={showBranchItems}
+                    onToggleBranchItems={() => setShowBranchItems((prev) => !prev)}
+                    onSelectNode={handleSelectNode}
+                    onCreateChild={handleCreateNode}
+                  />
+                )}
 
-            {shouldLoadItems && (
-              <SavedItemsView
-                items={itemsState.items}
-                loading={itemsState.loading}
-                sourceFilter={sourceFilter}
-                searchQuery={searchQuery}
-                emptyHint={
-                  isListView
-                    ? 'Paste an Instagram Reel or website URL above to save your first item in this list.'
-                    : 'No saved items match your current view or filters.'
-                }
-                onChangeSourceFilter={setSourceFilter}
-                onChangeSearchQuery={setSearchQuery}
-                onToggleRead={handleToggleRead}
-                onDeleteItem={handleDeleteItem}
-              />
+                {isListView && (
+                  <div className="sq-page-header">
+                    <div>
+                      <h1 className="sq-page-title">📑 {activeNode.name}</h1>
+                      <p className="sq-page-subtitle">
+                        {activeNode.description ||
+                          `${activeNode.item_count} saved item(s) in this list`}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {shouldLoadItems && (
+                  <SavedItemsView
+                    items={itemsState.items}
+                    loading={itemsState.loading}
+                    sourceFilter={sourceFilter}
+                    searchQuery={searchQuery}
+                    emptyHint={
+                      isListView
+                        ? 'Paste an Instagram Reel or website URL above to save your first item in this list.'
+                        : 'No saved items match your current view or filters.'
+                    }
+                    onChangeSourceFilter={setSourceFilter}
+                    onChangeSearchQuery={setSearchQuery}
+                    onToggleRead={handleToggleRead}
+                    onDeleteItem={handleDeleteItem}
+                  />
+                )}
+              </>
             )}
           </div>
         </div>

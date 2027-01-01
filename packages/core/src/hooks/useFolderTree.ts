@@ -55,6 +55,16 @@ function collectDescendantLists(node: FolderTreeNode): FolderTreeNode[] {
   return collected;
 }
 
+function isDescendantInTree(
+  nodes: readonly FolderTreeNode[],
+  ancestorId: string,
+  possibleDescendantId: string,
+): boolean {
+  const ancestor = findNodeInTree(nodes, ancestorId);
+  if (!ancestor) return false;
+  return findNodeInTree(ancestor.children, possibleDescendantId) !== null;
+}
+
 export interface UseFolderTreeResult {
   nodes: FolderTreeNode[];
   loading: boolean;
@@ -63,9 +73,11 @@ export interface UseFolderTreeResult {
   findNode: (id: string | null) => FolderTreeNode | null;
   getBreadcrumbPath: (id: string | null) => FolderTreeNode[];
   getListsInBranch: (folderId: string | null) => FolderTreeNode[];
+  isDescendant: (ancestorId: string, possibleDescendantId: string) => boolean;
   createFolder: (name: string, parentId?: string | null) => Promise<ListRecord>;
   createList: (name: string, parentId?: string | null) => Promise<ListRecord>;
   renameNode: (id: string, name: string) => Promise<ListRecord>;
+  moveNode: (id: string, parentId: string | null) => Promise<ListRecord>;
   deleteNode: (id: string) => Promise<void>;
 }
 
@@ -144,9 +156,25 @@ export function useFolderTree(client: SquirrelApiClient): UseFolderTreeResult {
     [client, refresh],
   );
 
+  const isDescendant = useCallback(
+    (ancestorId: string, possibleDescendantId: string): boolean => {
+      return isDescendantInTree(nodes, ancestorId, possibleDescendantId);
+    },
+    [nodes],
+  );
+
   const renameNode = useCallback(
     async (id: string, name: string): Promise<ListRecord> => {
       const updated = await client.update_collection(id, { name });
+      await refresh();
+      return updated;
+    },
+    [client, refresh],
+  );
+
+  const moveNode = useCallback(
+    async (id: string, parentId: string | null): Promise<ListRecord> => {
+      const updated = await client.update_collection(id, { parent_id: parentId });
       await refresh();
       return updated;
     },
@@ -170,9 +198,11 @@ export function useFolderTree(client: SquirrelApiClient): UseFolderTreeResult {
       findNode,
       getBreadcrumbPath,
       getListsInBranch,
+      isDescendant,
       createFolder,
       createList,
       renameNode,
+      moveNode,
       deleteNode,
     }),
     [
@@ -183,9 +213,11 @@ export function useFolderTree(client: SquirrelApiClient): UseFolderTreeResult {
       findNode,
       getBreadcrumbPath,
       getListsInBranch,
+      isDescendant,
       createFolder,
       createList,
       renameNode,
+      moveNode,
       deleteNode,
     ],
   );
