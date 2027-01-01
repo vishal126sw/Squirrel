@@ -20,6 +20,12 @@ export interface SidebarProps {
   loading: boolean;
   notificationsState: UseNotificationsResult;
   trashState: UseTrashResult;
+  createTrigger?: {
+    seq: number;
+    parentId: string | null;
+    itemType: CollectionNodeType;
+  } | null;
+  onConsumeCreateTrigger?: () => void;
   canDropOn: (draggedId: string, targetFolderId: string) => boolean;
   onToggleCollapse: () => void;
   onSelectAll: () => void;
@@ -50,6 +56,8 @@ export function Sidebar({
   loading,
   notificationsState,
   trashState,
+  createTrigger,
+  onConsumeCreateTrigger,
   canDropOn,
   onToggleCollapse,
   onSelectAll,
@@ -98,6 +106,13 @@ export function Sidebar({
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (!createTrigger || createTrigger.parentId !== null) return;
+    setCreatingRootType(createTrigger.itemType);
+    setDraftName('');
+    onConsumeCreateTrigger?.();
+  }, [createTrigger, onConsumeCreateTrigger]);
 
   useEffect(() => {
     if (!creatingRootType) return;
@@ -383,6 +398,8 @@ export function Sidebar({
               quickSelectMode={quickSelectMode}
               checkedIds={checkedIds}
               onToggleCheck={toggleCheck}
+              createTrigger={createTrigger}
+              onConsumeCreateTrigger={onConsumeCreateTrigger}
               canDropOn={canDropOn}
               onSelect={onSelectNode}
               onSetDefault={onSetDefault}

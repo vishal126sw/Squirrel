@@ -16,6 +16,7 @@ import {
   useGlobalSearch,
   useItemProperties,
   useItems,
+  useKeyboardShortcuts,
   useLists,
   useNotifications,
   useTrash,
@@ -67,6 +68,11 @@ export function App() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [globalSearchOpen, setGlobalSearchOpen] = useState<boolean>(false);
   const [askOpen, setAskOpen] = useState<boolean>(false);
+  const [createTrigger, setCreateTrigger] = useState<{
+    seq: number;
+    parentId: string | null;
+    itemType: 'folder' | 'list';
+  } | null>(null);
   const [pendingMove, setPendingMove] = useState<{
     itemIds: string[];
     targetParentId: string | null;
@@ -111,17 +117,6 @@ export function App() {
   const rootLists = useLists(apiClient, { item_type: 'list' });
   const trash = useTrash(apiClient);
   const globalSearch = useGlobalSearch(apiClient);
-
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault();
-        setGlobalSearchOpen((prev) => !prev);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
 
   // Resolve name-based folder/list URLs once the tree has loaded,
   // or land on the user's configured default folder/list when opening `/`.
@@ -220,6 +215,44 @@ export function App() {
       handleJumpToNodeId(citation.id);
     }
   };
+
+  const shortcuts = useKeyboardShortcuts({
+    search: () => setGlobalSearchOpen((prev) => !prev),
+    ask: () => {
+      if (askOpen) {
+        setAskOpen(false);
+      } else {
+        handleOpenAsk();
+      }
+    },
+    settings: () => handleOpenSettings(),
+    home: () => handleSelectAll(),
+    newStash: () => {
+      const parentId =
+        activeNode?.item_type === 'folder'
+          ? activeNode.id
+          : activeNode?.parent_id ?? null;
+      setSidebarCollapsed(false);
+      setCreateTrigger((prev) => ({
+        seq: (prev?.seq ?? 0) + 1,
+        parentId,
+        itemType: 'folder',
+      }));
+    },
+    newCollection: () => {
+      const parentId =
+        activeNode?.item_type === 'folder'
+          ? activeNode.id
+          : activeNode?.parent_id ?? null;
+      setSidebarCollapsed(false);
+      setCreateTrigger((prev) => ({
+        seq: (prev?.seq ?? 0) + 1,
+        parentId,
+        itemType: 'list',
+      }));
+    },
+    toggleSidebar: () => setSidebarCollapsed((c) => !c),
+  });
 
   useEffect(() => {
     let active = true;
@@ -521,6 +554,8 @@ export function App() {
         loading={tree.loading}
         notificationsState={notifications}
         trashState={trash}
+        createTrigger={createTrigger}
+        onConsumeCreateTrigger={() => setCreateTrigger(null)}
         canDropOn={canDropOn}
         onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
         onSelectAll={handleSelectAll}
@@ -562,6 +597,7 @@ export function App() {
               <SettingsView
                 geminiToken={geminiToken}
                 notifications={notifications}
+                shortcuts={shortcuts}
               />
             ) : (
               <>

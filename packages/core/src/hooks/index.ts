@@ -13,3 +13,4 @@ export * from './useItemProperties';
 export * from './useTrash';
 export * from './useGlobalSearch';
 export * from './useAskBurrow';
+export * from './useKeyboardShortcuts';

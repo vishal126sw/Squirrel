@@ -169,7 +169,8 @@ export function AskModal({
             {activeNode?.item_type === 'list' && (
               <button
                 type="button"
-                className={`sq-filter-chip ${scope === 'collection' ? 'sq-filter-chip--active' : ''}`}
+                className={`sq-ask-scope-pill ${scope === 'collection' ? 'sq-ask-scope-pill--active' : ''}`}
+                aria-pressed={scope === 'collection'}
                 onClick={() => setScope('collection')}
               >
                 This {copy.entities.list}
@@ -178,7 +179,8 @@ export function AskModal({
             {activeNode?.item_type === 'folder' && (
               <button
                 type="button"
-                className={`sq-filter-chip ${scope === 'stash' ? 'sq-filter-chip--active' : ''}`}
+                className={`sq-ask-scope-pill ${scope === 'stash' ? 'sq-ask-scope-pill--active' : ''}`}
+                aria-pressed={scope === 'stash'}
                 onClick={() => setScope('stash')}
               >
                 This {copy.entities.folder}
@@ -186,7 +188,8 @@ export function AskModal({
             )}
             <button
               type="button"
-              className={`sq-filter-chip ${scope === 'all' ? 'sq-filter-chip--active' : ''}`}
+              className={`sq-ask-scope-pill ${scope === 'all' ? 'sq-ask-scope-pill--active' : ''}`}
+              aria-pressed={scope === 'all'}
               onClick={() => setScope('all')}
             >
               Whole {copy.brand.workspace}

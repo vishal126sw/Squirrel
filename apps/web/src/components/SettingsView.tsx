@@ -1,12 +1,15 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import type {
   UseEphemeralSecretResult,
+  UseKeyboardShortcutsResult,
   UseNotificationsResult,
 } from '@squirrel/core/hooks';
+import { KeyboardShortcutsSection } from './KeyboardShortcutsSection';
 
 export interface SettingsViewProps {
   geminiToken: UseEphemeralSecretResult;
   notifications: UseNotificationsResult;
+  shortcuts: UseKeyboardShortcutsResult;
 }
 
 // Accept general Google/Gemini API key formats (AIza..., AQ...., etc.) without forcing a single prefix
@@ -22,19 +25,19 @@ function formatCountdown(totalSeconds: number): string {
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
-export function SettingsView({ geminiToken, notifications }: SettingsViewProps) {
+export function SettingsView({
+  geminiToken,
+  notifications,
+  shortcuts,
+}: SettingsViewProps) {
   const [showToken, setShowToken] = useState<boolean>(false);
   const [infoOpen, setInfoOpen] = useState<boolean>(false);
   const [tokenDraft, setTokenDraft] = useState<string>(geminiToken.secret);
-  const [ttlDraft, setTtlDraft] = useState<string>(String(geminiToken.ttlMinutes));
+  const [ttlDraft, setTtlDraft] = useState<string>('');
 
   useEffect(() => {
     setTokenDraft(geminiToken.secret);
   }, [geminiToken.secret]);
-
-  useEffect(() => {
-    setTtlDraft(String(geminiToken.ttlMinutes));
-  }, [geminiToken.ttlMinutes]);
 
   const validateAndApplyToken = async (
     raw: string,
@@ -130,7 +133,9 @@ export function SettingsView({ geminiToken, notifications }: SettingsViewProps) 
     event?.preventDefault();
     const tokenOk = await validateAndApplyToken(tokenDraft, true);
     if (!tokenOk) return;
-    requestTimerOverride(ttlDraft);
+    if (ttlDraft.trim()) {
+      requestTimerOverride(ttlDraft);
+    }
   };
 
   const handleClearClick = () => {
@@ -295,7 +300,8 @@ export function SettingsView({ geminiToken, notifications }: SettingsViewProps) 
               min={1}
               max={1440}
               className="sq-input"
-              style={{ width: '78px', minWidth: '78px', flex: '0 0 auto' }}
+              style={{ width: '98px', minWidth: '98px', flex: '0 0 auto' }}
+              placeholder="Expires in"
               title="Auto-clear timer (minutes)"
               aria-label="Auto-clear timer in minutes"
               value={ttlDraft}
@@ -360,6 +366,8 @@ export function SettingsView({ geminiToken, notifications }: SettingsViewProps) 
           )}
         </form>
       </section>
+
+      <KeyboardShortcutsSection shortcuts={shortcuts} />
     </div>
   );
 }

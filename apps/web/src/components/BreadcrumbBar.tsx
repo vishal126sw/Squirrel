@@ -13,10 +13,10 @@ export interface BreadcrumbBarProps {
 }
 
 export function BreadcrumbBar({
-  sidebarCollapsed,
+  sidebarCollapsed: _sidebarCollapsed,
   path,
   apiHealthy,
-  onExpandSidebar,
+  onExpandSidebar: _onExpandSidebar,
   onSelectAll,
   onSelectNode,
   onOpenAsk,
@@ -25,38 +25,29 @@ export function BreadcrumbBar({
   return (
     <header className="sq-topbar">
       <div className="sq-breadcrumbs">
-        {sidebarCollapsed && (
-          <button
-            type="button"
-            className="sq-icon-btn"
-            title="Open sidebar"
-            aria-label="Open sidebar"
-            onClick={onExpandSidebar}
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="3" y="3" width="18" height="18" rx="2" />
-              <line x1="9" y1="3" x2="9" y2="21" />
-              <path d="m14 9 3 3-3 3" />
-            </svg>
-          </button>
-        )}
-
         <button
           type="button"
           className={`sq-crumb-btn ${path.length === 0 ? 'sq-crumb-btn--current' : ''}`}
+          title="Home"
+          aria-label="Home"
           onClick={onSelectAll}
+          style={{ display: 'inline-flex', alignItems: 'center' }}
         >
-          {copy.nav.allSaved}
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 10.5 12 3l9 7.5" />
+            <path d="M5 9.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V9.5" />
+            <path d="M9.5 20.5V14h5v6.5" />
+          </svg>
         </button>
 
         {path.map((segment, index) => {

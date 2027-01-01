@@ -51,8 +51,9 @@ export const copy = {
     removeIcon: 'Remove Icon',
     delete: 'Delete',
     confirmDelete: 'Confirm Delete?',
-    setDefault: 'Set Default',
+    setDefault: 'Set as default',
     isDefault: 'Default',
+    removeDefault: 'Remove default',
     markRead: 'Mark Seen',
     markUnread: 'Unseen',
     tableView: 'Table',
@@ -96,5 +97,12 @@ export const copy = {
       `"${parentName}" has ${count} active ${count === 1 ? 'trait' : 'traits'}. Should the new ${childType} "${childName}" inherit them automatically?`,
     confirmYes: 'Yes, inherit traits',
     confirmNo: 'No, start fresh',
+  },
+  shortcuts: {
+    title: 'Keyboard shortcuts',
+    description: 'Click to record.',
+    clickToRecord: 'None',
+    pressKeys: 'Press keys… (Esc to cancel)',
+    clearAll: 'Clear All',
   },
 } as const;

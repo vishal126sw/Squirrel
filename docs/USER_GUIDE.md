@@ -80,10 +80,19 @@ Open **Settings** via the gear icon (`⚙`) at the bottom-right of the sidebar.
 - **Safety Warnings:** Changing the timer triggers a confirmation notification in the bottom-left **Notifications** popup (and warns if set above `60` minutes).
 - **Manual Clear:** Click the trash icon in Settings or **Clear Token** inside **Ask** to wipe the token immediately.
 
+## Keyboard Shortcuts (Settings)
+
+- **Off by Default & Local-Only:** Enable **Keyboard shortcuts** with the sliding toggle in **Settings** (`localStorage` key `burrow_keyboard_shortcuts_v1`, strictly separate from the in-memory Gemini token). All shortcuts start blank, rows only appear when toggled on, and turning it off keeps your bindings saved while pausing the global listener.
+- **Supported Actions:** **Search**, **Ask** (triggers the same Settings notification if no valid token is set), **Go to Settings**, **Go to Home**, **New Stash**, **New Collection**, and **Toggle Sidebar** (runs the animated Running Squirrel transition).
+- **Safe Recording:** Click any binding to record a new combo (`Esc` cancels), use **Clear All** to unbind every shortcut at once (or the row **×** to clear one), warns on internal conflicts (with one-click **Swap**) and browser-reserved combos, and ignores shortcuts while typing in inputs.
+
 ---
 
 ## Changelog / Last Updated
 
+- **2027-01-01:** Updated **Keyboard shortcuts** in **Settings** with an Acorn & Paper sliding toggle switch, blank initial bindings, rows revealed only when enabled, and **Clear All** replacing **Reset to Defaults**.
+- **2027-01-01:** Added opt-in **Keyboard shortcuts** section in **Settings** (`useKeyboardShortcuts.ts`, off by default, local-only) with click-to-record, conflict swap, browser-reserved warnings, and the Running Squirrel sidebar toggle shortcut.
+- **2027-01-01:** Replaced the top-left `"All Acorns"` breadcrumb button with a minimal **Home** icon button and updated the default Stash/Collection menu toggle to show **Remove default** when active.
 - **2027-01-01:** Removed the model selector from **Settings** (defaulting internally to `gemini-helium`), kept the **Ask** button permanently visible in the top bar, and added a warm dismissible notification with a clickable **Settings** link when no valid Gemini token is set.
 - **2027-01-01:** Added the read-only **Ask** assistant (`useAskBurrow.ts` & `AskModal.tsx`) with live Gemini token validation, model selector (`gemini-helium`, `gemini-3.5-flash-lite`, `gemini-4-neon`, `gemini-4-carbon`), hideable countdown timer, scope pills, and clickable citations.
 - **2027-01-01:** Added **Safe Move confirmation popup** (`/v1/moves/preview` & `/v1/moves/commit`) for Trait inheritance/collisions, **Sidebar Quick Select** mode for bulk delete and bulk drag-and-drop, and cleaned up the **Global Search** bar with multi-select scope chips.

@@ -20,6 +20,12 @@ export interface FolderTreeNodeProps {
   quickSelectMode: boolean;
   checkedIds: Set<string>;
   onToggleCheck: (id: string) => void;
+  createTrigger?: {
+    seq: number;
+    parentId: string | null;
+    itemType: CollectionNodeType;
+  } | null;
+  onConsumeCreateTrigger?: () => void;
   canDropOn: (draggedId: string, targetFolderId: string) => boolean;
   onSelect: (node: TreeNode) => void;
   onSetDefault: (id: string | null) => void;
@@ -45,6 +51,8 @@ export function FolderTreeNode({
   quickSelectMode,
   checkedIds,
   onToggleCheck,
+  createTrigger,
+  onConsumeCreateTrigger,
   canDropOn,
   onSelect,
   onSetDefault,
@@ -74,6 +82,14 @@ export function FolderTreeNode({
   const hasChildren = node.children.length > 0;
   const isSelected = selectedId === node.id;
   const isDragging = draggingId === node.id;
+
+  useEffect(() => {
+    if (!createTrigger || createTrigger.parentId !== node.id || !isFolder) return;
+    setExpanded(true);
+    setCreatingType(createTrigger.itemType);
+    setDraftName('');
+    onConsumeCreateTrigger?.();
+  }, [createTrigger, node.id, isFolder, onConsumeCreateTrigger]);
 
   useEffect(() => {
     if (!creatingType) return;
@@ -398,7 +414,11 @@ export function FolderTreeNode({
             type="button"
             className="sq-menu-item"
             role="menuitem"
-            title={defaultNodeId === node.id ? 'Remove default' : 'Set as default'}
+            title={
+              defaultNodeId === node.id
+                ? copy.actions.removeDefault
+                : copy.actions.setDefault
+            }
             onClick={(e) => {
               e.stopPropagation();
               onSetDefault(defaultNodeId === node.id ? null : node.id);
@@ -407,7 +427,11 @@ export function FolderTreeNode({
           >
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
               <span>{defaultNodeId === node.id ? '★' : '☆'}</span>
-              <span>{defaultNodeId === node.id ? 'Default' : 'Set Default'}</span>
+              <span>
+                {defaultNodeId === node.id
+                  ? copy.actions.removeDefault
+                  : copy.actions.setDefault}
+              </span>
             </span>
           </button>
 
@@ -598,6 +622,8 @@ export function FolderTreeNode({
               quickSelectMode={quickSelectMode}
               checkedIds={checkedIds}
               onToggleCheck={onToggleCheck}
+              createTrigger={createTrigger}
+              onConsumeCreateTrigger={onConsumeCreateTrigger}
               canDropOn={canDropOn}
               onSelect={onSelect}
               onSetDefault={onSetDefault}
