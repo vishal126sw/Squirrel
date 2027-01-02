@@ -1,8 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import type {
-  UseEphemeralSecretResult,
-  UseKeyboardShortcutsResult,
-  UseNotificationsResult,
+import {
+  GEMINI_MODELS,
+  type GeminiModelId,
+  type UseEphemeralSecretResult,
+  type UseKeyboardShortcutsResult,
+  type UseNotificationsResult,
 } from '@squirrel/core/hooks';
 import { KeyboardShortcutsSection } from './KeyboardShortcutsSection';
 
@@ -349,6 +351,23 @@ export function SettingsView({
                 </svg>
               )}
             </button>
+
+            <select
+              className="sq-input"
+              style={{ width: '150px', minWidth: '130px', flex: '0 0 auto' }}
+              title="Default Gemini model"
+              aria-label="Default Gemini model"
+              value={geminiToken.modelId}
+              onChange={(e) =>
+                geminiToken.setModelId(e.target.value as GeminiModelId)
+              }
+            >
+              {GEMINI_MODELS.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.label}
+                </option>
+              ))}
+            </select>
 
             <button
               type="submit"

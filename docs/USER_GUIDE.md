@@ -62,6 +62,7 @@ Welcome to your **Squirrel app**—a cozy, local-first home for stashing Instagr
 ## Views & Stashing Acorns
 
 - **Auto-Detected Sources:** Paste any URL into the Quick Add bar and click **`Stash it`**. Squirrel automatically recognizes top websites (Instagram Reels, YouTube, GitHub, X/Twitter, Reddit, TikTok, Notion, Figma, Medium, Substack, and more) with no manual dropdown needed.
+- **Stash Health / Cleanup View:** Directly above the bottom-left Settings / Recycle Bin / Notifications bar, open **Stash Health / Cleanup** to review **Duplicates** (grouped by normalized URL, clearly showing whether copies repeat in the **Same Stash/Collection** or **Across Different Stashes** with breadcrumbs, dismiss, and soft-delete) or run an on-demand **Dead / Unreachable Links** scan (rate-limited to 25 links per scan).
 - **Toggle Table & Card Views:** Use the **`Table | Cards`** switch in the filter bar:
   - **Table View:** Clean editorial database rows with dedicated inline-editable columns for every effective Trait.
   - **Card View:** Airy stationery cards showing the title, source badge, URL preview, and compact Trait fields.
@@ -90,6 +91,7 @@ Open **Settings** via the gear icon (`⚙`) at the bottom-right of the sidebar.
 
 ## Changelog / Last Updated
 
+- **2027-01-02 (`0.1.19`):** Added **Stash Health / Cleanup** dropdown & modal (**Duplicates** + on-demand **Dead / Unreachable Links** scan) and **Auto-Enrich on "Stash it"** (`POST /v1/enrich` + optional in-memory Gemini **Suggest Tags** button).
 - **2027-01-01:** Updated **Keyboard shortcuts** in **Settings** with an Acorn & Paper sliding toggle switch, blank initial bindings, rows revealed only when enabled, and **Clear All** replacing **Reset to Defaults**.
 - **2027-01-01:** Added opt-in **Keyboard shortcuts** section in **Settings** (`useKeyboardShortcuts.ts`, off by default, local-only) with click-to-record, conflict swap, browser-reserved warnings, and the Running Squirrel sidebar toggle shortcut.
 - **2027-01-01:** Replaced the top-left `"All Acorns"` breadcrumb button with a minimal **Home** icon button and updated the default Stash/Collection menu toggle to show **Remove default** when active.

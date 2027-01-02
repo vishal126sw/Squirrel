@@ -7,14 +7,32 @@ import { defineConfig } from 'vite';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '../..');
 const apiProxyTarget = process.env.VITE_API_PROXY_TARGET ?? 'http://127.0.0.1:3000';
-const appVersion = fs
-  .readFileSync(path.resolve(repoRoot, 'VERSION'), 'utf-8')
-  .trim();
+function readAppVersion(): string {
+  try {
+    const fromRoot = fs
+      .readFileSync(path.resolve(repoRoot, 'VERSION'), 'utf-8')
+      .trim();
+    if (fromRoot) return fromRoot;
+  } catch {
+    // Fallback when running in a container where root VERSION isn't mounted
+  }
+  try {
+    const webPkg = JSON.parse(
+      fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf-8'),
+    ) as { version?: string };
+    if (webPkg.version) return webPkg.version;
+  } catch {
+    // Ignore
+  }
+  return '0.0.0';
+}
+
+const appVersion = readAppVersion();
 
 export default defineConfig({
   plugins: [react()],
   define: {
-    __APP_VERSION__: JSON.stringify(appVersion || '0.0.0'),
+    __APP_VERSION__: JSON.stringify(appVersion),
   },
   resolve: {
     dedupe: ['react', 'react-dom'],

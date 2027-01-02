@@ -9,8 +9,11 @@
 import type {
   ApiErrorResponse,
   CreateListRequest,
+  DeadLinksResponse,
+  DeadLinksScanRequest,
   DeleteItemResponse,
   DeleteListResponse,
+  DuplicatesResponse,
   EmptyTrashResponse,
   FolderTreeResponse,
   GlobalSearchParams,
@@ -295,6 +298,17 @@ export function createSquirrelApiClient(
 
     commit_move(input: MoveCommitRequest): Promise<MoveCommitResponse> {
       return request<MoveCommitResponse>('/v1/moves/commit', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      });
+    },
+
+    find_duplicate_items(): Promise<DuplicatesResponse> {
+      return request<DuplicatesResponse>('/v1/cleanup/duplicates');
+    },
+
+    scan_dead_links(input: DeadLinksScanRequest = {}): Promise<DeadLinksResponse> {
+      return request<DeadLinksResponse>('/v1/cleanup/dead-links', {
         method: 'POST',
         body: JSON.stringify(input),
       });

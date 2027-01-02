@@ -4,6 +4,9 @@ All notable changes to **Squirrel** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2027-01-02
+- Add Stash Health / Cleanup View to check duplicate and unreachable URL
+
 ## [0.1.20] - 2027-01-01
 - bump checkout to 7, gitleaks-action to 3 and trivy-action to 0.36.0
 

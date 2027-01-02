@@ -7,7 +7,7 @@ import type {
 import type { UseNotificationsResult, UseTrashResult } from '@squirrel/core/hooks';
 import { copy, RunningSquirrelToggle } from '@squirrel/ui';
 import { FolderTreeNode } from './FolderTreeNode';
-import { AcornIcon } from './Icons';
+import { AcornIcon, CrackedAcornIcon, DuplicateAcornsIcon } from './Icons';
 import { NotificationPanel } from './NotificationPanel';
 import { RecycleBinPopover } from './RecycleBinPopover';
 
@@ -32,6 +32,7 @@ export interface SidebarProps {
   onSelectNode: (node: TreeNode) => void;
   onSetDefault: (id: string | null) => void;
   onOpenSettings: () => void;
+  onOpenHealth: (tab: 'duplicates' | 'dead-links') => void;
   onCreateNode: (
     parentId: string | null,
     itemType: CollectionNodeType,
@@ -64,6 +65,7 @@ export function Sidebar({
   onSelectNode,
   onSetDefault,
   onOpenSettings,
+  onOpenHealth,
   onCreateNode,
   onRenameNode,
   onSetNodeIcon,
@@ -83,6 +85,24 @@ export function Sidebar({
   const [quickSelectMode, setQuickSelectMode] = useState<boolean>(false);
   const [checkedIds, setCheckedIds] = useState<Set<string>>(new Set());
   const [bulkDeleting, setBulkDeleting] = useState<boolean>(false);
+  const [healthOpen, setHealthOpen] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem('squirrel.healthSectionOpen') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const toggleHealthOpen = () => {
+    setHealthOpen((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem('squirrel.healthSectionOpen', String(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
   const rootFormRef = useRef<HTMLFormElement | null>(null);
   const [isToggling, setIsToggling] = useState<boolean>(false);
   const toggleTimerRef = useRef<number | null>(null);
@@ -431,8 +451,63 @@ export function Sidebar({
             Drop here to move to Root
           </div>
         )}
+
       </div>
         </>
+      )}
+
+      {!collapsed && (
+        <div className="sq-health-pinned">
+          <button
+            type="button"
+            className="sq-health-pinned-toggle"
+            aria-expanded={healthOpen}
+            onClick={toggleHealthOpen}
+          >
+            <svg
+              width="11"
+              height="11"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className={`sq-chevron-svg ${healthOpen ? 'sq-health-caret--open' : ''}`}
+              aria-hidden="true"
+            >
+              <path d="m9 6 6 6-6 6" />
+            </svg>
+            <span className="sq-health-pinned-label">
+              Stash Health / Cleanup view
+            </span>
+          </button>
+
+          {healthOpen && (
+            <div className="sq-health-pinned-items">
+              <button
+                type="button"
+                className="sq-tree-row sq-health-pinned-row"
+                onClick={() => onOpenHealth('duplicates')}
+              >
+                <span className="sq-tree-icon" aria-hidden="true">
+                  <DuplicateAcornsIcon size={14} />
+                </span>
+                <span className="sq-tree-name">Duplicates</span>
+              </button>
+              <button
+                type="button"
+                className="sq-tree-row sq-health-pinned-row"
+                onClick={() => onOpenHealth('dead-links')}
+              >
+                <span className="sq-tree-icon" aria-hidden="true">
+                  <CrackedAcornIcon size={14} />
+                </span>
+                <span className="sq-tree-name">Dead / Unreachable Links</span>
+              </button>
+            </div>
+          )}
+        </div>
       )}
 
       <div className="sq-sidebar-footer">

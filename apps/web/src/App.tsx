@@ -34,6 +34,7 @@ import { QuickAddBar } from './components/QuickAddBar';
 import { SavedItemsView, type SourceFilter } from './components/SavedItemsView';
 import { SettingsView } from './components/SettingsView';
 import { Sidebar } from './components/Sidebar';
+import { StashHealthModal, type StashHealthTab } from './components/StashHealthModal';
 import {
   buildNodeRoute,
   findNodeBySegments,
@@ -68,6 +69,8 @@ export function App() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [globalSearchOpen, setGlobalSearchOpen] = useState<boolean>(false);
   const [askOpen, setAskOpen] = useState<boolean>(false);
+  const [healthOpen, setHealthOpen] = useState<boolean>(false);
+  const [healthTab, setHealthTab] = useState<StashHealthTab>('duplicates');
   const [createTrigger, setCreateTrigger] = useState<{
     seq: number;
     parentId: string | null;
@@ -562,6 +565,10 @@ export function App() {
         onSelectNode={handleSelectNode}
         onSetDefault={handleSetDefault}
         onOpenSettings={handleOpenSettings}
+        onOpenHealth={(tab) => {
+          setHealthTab(tab);
+          setHealthOpen(true);
+        }}
         onCreateNode={handleCreateNode}
         onRenameNode={handleRenameNode}
         onSetNodeIcon={handleSetNodeIcon}
@@ -716,6 +723,14 @@ export function App() {
         askState={askState}
         onClose={() => setAskOpen(false)}
         onNavigateCitation={handleNavigateCitation}
+      />
+
+      <StashHealthModal
+        open={healthOpen}
+        initialTab={healthTab}
+        apiClient={apiClient}
+        onClose={() => setHealthOpen(false)}
+        onSoftDeleteItem={handleDeleteItem}
       />
 
       {pendingMove && (

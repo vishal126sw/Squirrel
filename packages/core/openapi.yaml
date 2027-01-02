@@ -697,6 +697,38 @@ paths:
         "200":
           description: Move committed.
 
+  /v1/cleanup/duplicates:
+    get:
+      operationId: find_duplicate_items
+      tags: [cleanup]
+      summary: Group duplicate Acorns by normalized URL
+      security:
+        - UserJWT: []
+        - PersonalAccessToken: ["read:items"]
+      responses:
+        "200":
+          description: Grouped duplicate Acorns with breadcrumbs and scope.
+
+  /v1/cleanup/dead-links:
+    post:
+      operationId: scan_dead_links
+      tags: [cleanup]
+      summary: On-demand rate-limited scan for dead or unreachable links
+      security:
+        - UserJWT: []
+        - PersonalAccessToken: ["read:items"]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                max_items: { type: integer, minimum: 1, maximum: 50 }
+      responses:
+        "200":
+          description: Dead link scan results.
+
 components:
   securitySchemes:
     UserJWT:

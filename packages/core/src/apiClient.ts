@@ -353,6 +353,51 @@ export interface MoveCommitResponse {
   dropped_trait_count: number;
 }
 
+export interface DuplicateCopy {
+  id: string;
+  title: string | null;
+  url: string;
+  source_type: SourceType;
+  list_id: string | null;
+  list_name: string | null;
+  breadcrumbs: SearchBreadcrumb[];
+  created_at: string;
+}
+
+export interface DuplicateGroup {
+  normalized_url: string;
+  scope: 'same_collection' | 'cross_collection';
+  copies: DuplicateCopy[];
+}
+
+export interface DuplicatesResponse {
+  groups: DuplicateGroup[];
+  total_duplicate_groups: number;
+  total_extra_copies: number;
+}
+
+export interface DeadLinksScanRequest {
+  max_items?: number;
+}
+
+export interface DeadLinkHit {
+  id: string;
+  title: string | null;
+  url: string;
+  source_type: SourceType;
+  status_code: number | null;
+  reason: string;
+  list_id: string | null;
+  list_name: string | null;
+  breadcrumbs: SearchBreadcrumb[];
+}
+
+export interface DeadLinksResponse {
+  checked_count: number;
+  dead_links: DeadLinkHit[];
+  truncated: boolean;
+}
+
 export interface SquirrelApiClient {
   /** `GET /health` */
   health_check(): Promise<HealthResponse>;
@@ -428,4 +473,10 @@ export interface SquirrelApiClient {
 
   /** `POST /v1/moves/commit` — Scope: `write:items` */
   commit_move(input: MoveCommitRequest): Promise<MoveCommitResponse>;
+
+  /** `GET /v1/cleanup/duplicates` — Scope: `read:items` */
+  find_duplicate_items(): Promise<DuplicatesResponse>;
+
+  /** `POST /v1/cleanup/dead-links` — Scope: `read:items` */
+  scan_dead_links(input?: DeadLinksScanRequest): Promise<DeadLinksResponse>;
 }
