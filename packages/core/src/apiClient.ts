@@ -192,7 +192,7 @@ export interface ApiErrorResponse {
  * Typed client interface for `apps/api`.
  * Every method name matches the OpenAPI `operationId` and future MCP tool name.
  */
-export type TrashEntityType = 'stash' | 'collection';
+export type TrashEntityType = 'stash' | 'collection' | 'acorn';
 
 export interface TrashItem {
   id: string;

@@ -1,0 +1,526 @@
+{
+    "stashes":  [
+                    {
+                        "collections":  [
+                                            {
+                                                "acorns":  [
+                                                               {
+                                                                   "title":  "Folder 1 Item 1",
+                                                                   "url":  "https://example.com/f1/item-1/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-1"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 1 Item 2",
+                                                                   "url":  "https://example.com/f1/item-2/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-1"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 1 Item 3",
+                                                                   "url":  "https://example.com/f1/item-3/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-1"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 1 Item 4",
+                                                                   "url":  "https://example.com/f1/item-4/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-1"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 1 Item 5",
+                                                                   "url":  "https://example.com/f1/item-5/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-1"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 1 Item 6",
+                                                                   "url":  "https://example.com/f1/item-6/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-1"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 1 Item 7",
+                                                                   "url":  "https://example.com/f1/item-7/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-1"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 1 Item 1 (Dup)",
+                                                                   "url":  "https://www.example.com/f1/item-1/?utm_source=dup",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-1"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 1 Item 2 (Dup)",
+                                                                   "url":  "https://example.com/f1/item-2",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-1"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 1 Item 3 (Dup)",
+                                                                   "url":  "https://example.com/f1/item-3/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-1"
+                                                                            ]
+                                                               }
+                                                           ],
+                                                "key":  "col_1",
+                                                "name":  "Collection 1",
+                                                "inherit_parent_properties":  false
+                                            }
+                                        ],
+                        "key":  "stash_1",
+                        "name":  "Stash 1",
+                        "inherit_parent_properties":  false
+                    },
+                    {
+                        "collections":  [
+                                            {
+                                                "acorns":  [
+                                                               {
+                                                                   "title":  "Folder 2 Item 1",
+                                                                   "url":  "https://example.com/f2/item-1/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-2"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 2 Item 2",
+                                                                   "url":  "https://example.com/f2/item-2/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-2"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 2 Item 3",
+                                                                   "url":  "https://example.com/f2/item-3/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-2"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 2 Item 4",
+                                                                   "url":  "https://example.com/f2/item-4/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-2"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 2 Item 5",
+                                                                   "url":  "https://example.com/f2/item-5/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-2"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 2 Item 6",
+                                                                   "url":  "https://example.com/f2/item-6/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-2"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 2 Item 7",
+                                                                   "url":  "https://example.com/f2/item-7/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-2"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 2 Item 1 (Dup)",
+                                                                   "url":  "https://www.example.com/f2/item-1/?utm_source=dup",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-2"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 2 Item 2 (Dup)",
+                                                                   "url":  "https://example.com/f2/item-2",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-2"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 2 Item 3 (Dup)",
+                                                                   "url":  "https://example.com/f2/item-3/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-2"
+                                                                            ]
+                                                               }
+                                                           ],
+                                                "key":  "col_2",
+                                                "name":  "Collection 2",
+                                                "inherit_parent_properties":  false
+                                            }
+                                        ],
+                        "key":  "stash_2",
+                        "name":  "Stash 2",
+                        "inherit_parent_properties":  false
+                    },
+                    {
+                        "collections":  [
+                                            {
+                                                "acorns":  [
+                                                               {
+                                                                   "title":  "Folder 3 Item 1",
+                                                                   "url":  "https://example.com/f3/item-1/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-3"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 3 Item 2",
+                                                                   "url":  "https://example.com/f3/item-2/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-3"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 3 Item 3",
+                                                                   "url":  "https://example.com/f3/item-3/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-3"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 3 Item 4",
+                                                                   "url":  "https://example.com/f3/item-4/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-3"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 3 Item 5",
+                                                                   "url":  "https://example.com/f3/item-5/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-3"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 3 Item 6",
+                                                                   "url":  "https://example.com/f3/item-6/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-3"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 3 Item 7",
+                                                                   "url":  "https://example.com/f3/item-7/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-3"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 3 Item 1 (Dup)",
+                                                                   "url":  "https://www.example.com/f3/item-1/?utm_source=dup",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-3"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 3 Item 2 (Dup)",
+                                                                   "url":  "https://example.com/f3/item-2",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-3"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 3 Item 3 (Dup)",
+                                                                   "url":  "https://example.com/f3/item-3/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-3"
+                                                                            ]
+                                                               }
+                                                           ],
+                                                "key":  "col_3",
+                                                "name":  "Collection 3",
+                                                "inherit_parent_properties":  false
+                                            }
+                                        ],
+                        "key":  "stash_3",
+                        "name":  "Stash 3",
+                        "inherit_parent_properties":  false
+                    },
+                    {
+                        "collections":  [
+                                            {
+                                                "acorns":  [
+                                                               {
+                                                                   "title":  "Folder 4 Item 1",
+                                                                   "url":  "https://example.com/f4/item-1/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-4"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 4 Item 2",
+                                                                   "url":  "https://example.com/f4/item-2/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-4"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 4 Item 3",
+                                                                   "url":  "https://example.com/f4/item-3/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-4"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 4 Item 4",
+                                                                   "url":  "https://example.com/f4/item-4/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-4"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 4 Item 5",
+                                                                   "url":  "https://example.com/f4/item-5/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-4"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 4 Item 6",
+                                                                   "url":  "https://example.com/f4/item-6/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-4"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 4 Item 7",
+                                                                   "url":  "https://example.com/f4/item-7/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-4"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 4 Item 1 (Dup)",
+                                                                   "url":  "https://www.example.com/f4/item-1/?utm_source=dup",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-4"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 4 Item 2 (Dup)",
+                                                                   "url":  "https://example.com/f4/item-2",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-4"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 4 Item 3 (Dup)",
+                                                                   "url":  "https://example.com/f4/item-3/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-4"
+                                                                            ]
+                                                               }
+                                                           ],
+                                                "key":  "col_4",
+                                                "name":  "Collection 4",
+                                                "inherit_parent_properties":  false
+                                            }
+                                        ],
+                        "key":  "stash_4",
+                        "name":  "Stash 4",
+                        "inherit_parent_properties":  false
+                    },
+                    {
+                        "collections":  [
+                                            {
+                                                "acorns":  [
+                                                               {
+                                                                   "title":  "Folder 5 Item 1",
+                                                                   "url":  "https://example.com/f5/item-1/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-5"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 5 Item 2",
+                                                                   "url":  "https://example.com/f5/item-2/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-5"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 5 Item 3",
+                                                                   "url":  "https://example.com/f5/item-3/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-5"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 5 Item 4",
+                                                                   "url":  "https://example.com/f5/item-4/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-5"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 5 Item 5",
+                                                                   "url":  "https://example.com/f5/item-5/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-5"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 5 Item 6",
+                                                                   "url":  "https://example.com/f5/item-6/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-5"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 5 Item 7",
+                                                                   "url":  "https://example.com/f5/item-7/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-5"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 5 Item 1 (Dup)",
+                                                                   "url":  "https://www.example.com/f5/item-1/?utm_source=dup",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-5"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 5 Item 2 (Dup)",
+                                                                   "url":  "https://example.com/f5/item-2",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-5"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 5 Item 3 (Dup)",
+                                                                   "url":  "https://example.com/f5/item-3/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "same",
+                                                                                "folder-5"
+                                                                            ]
+                                                               }
+                                                           ],
+                                                "key":  "col_5",
+                                                "name":  "Collection 5",
+                                                "inherit_parent_properties":  false
+                                            }
+                                        ],
+                        "key":  "stash_5",
+                        "name":  "Stash 5",
+                        "inherit_parent_properties":  false
+                    }
+                ],
+    "description":  "5 Stashes, 5 Collections, 50 Acorns with duplicates inside the same collection.",
+    "name":  "dup_same_50"
+}

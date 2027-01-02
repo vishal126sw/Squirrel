@@ -4,6 +4,12 @@ All notable changes to **Squirrel** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1] - 2027-01-02
+- Add Export Feature as json or md 
+- add seed scenario to add data for testing
+- minor UI changes in settings
+- logic change for health / Cleanup View
+
 ## [0.2.0] - 2027-01-02
 - Add Stash Health / Cleanup View to check duplicate and unreachable URL
 

@@ -1,0 +1,526 @@
+{
+    "stashes":  [
+                    {
+                        "collections":  [
+                                            {
+                                                "acorns":  [
+                                                               {
+                                                                   "title":  "Shared Topic 1 (F1)",
+                                                                   "url":  "https://example.com/shared/topic-1/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-1"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Shared Topic 2 (F1)",
+                                                                   "url":  "https://example.com/shared/topic-2/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-1"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Shared Topic 3 (F1)",
+                                                                   "url":  "https://example.com/shared/topic-3/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-1"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 1 Unique 4",
+                                                                   "url":  "https://example.com/f1/unique-4/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-1"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 1 Unique 5",
+                                                                   "url":  "https://example.com/f1/unique-5/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-1"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 1 Unique 6",
+                                                                   "url":  "https://example.com/f1/unique-6/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-1"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 1 Unique 7",
+                                                                   "url":  "https://example.com/f1/unique-7/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-1"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 1 Unique 8",
+                                                                   "url":  "https://example.com/f1/unique-8/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-1"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 1 Unique 9",
+                                                                   "url":  "https://example.com/f1/unique-9/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-1"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 1 Unique 10",
+                                                                   "url":  "https://example.com/f1/unique-10/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-1"
+                                                                            ]
+                                                               }
+                                                           ],
+                                                "key":  "col_1",
+                                                "name":  "Collection 1",
+                                                "inherit_parent_properties":  false
+                                            }
+                                        ],
+                        "key":  "stash_1",
+                        "name":  "Stash 1",
+                        "inherit_parent_properties":  false
+                    },
+                    {
+                        "collections":  [
+                                            {
+                                                "acorns":  [
+                                                               {
+                                                                   "title":  "Shared Topic 1 (F2)",
+                                                                   "url":  "https://example.com/shared/topic-1/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-2"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Shared Topic 2 (F2)",
+                                                                   "url":  "https://example.com/shared/topic-2/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-2"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Shared Topic 3 (F2)",
+                                                                   "url":  "https://example.com/shared/topic-3/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-2"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 2 Unique 4",
+                                                                   "url":  "https://example.com/f2/unique-4/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-2"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 2 Unique 5",
+                                                                   "url":  "https://example.com/f2/unique-5/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-2"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 2 Unique 6",
+                                                                   "url":  "https://example.com/f2/unique-6/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-2"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 2 Unique 7",
+                                                                   "url":  "https://example.com/f2/unique-7/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-2"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 2 Unique 8",
+                                                                   "url":  "https://example.com/f2/unique-8/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-2"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 2 Unique 9",
+                                                                   "url":  "https://example.com/f2/unique-9/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-2"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 2 Unique 10",
+                                                                   "url":  "https://example.com/f2/unique-10/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-2"
+                                                                            ]
+                                                               }
+                                                           ],
+                                                "key":  "col_2",
+                                                "name":  "Collection 2",
+                                                "inherit_parent_properties":  false
+                                            }
+                                        ],
+                        "key":  "stash_2",
+                        "name":  "Stash 2",
+                        "inherit_parent_properties":  false
+                    },
+                    {
+                        "collections":  [
+                                            {
+                                                "acorns":  [
+                                                               {
+                                                                   "title":  "Shared Topic 1 (F3)",
+                                                                   "url":  "https://example.com/shared/topic-1/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-3"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Shared Topic 2 (F3)",
+                                                                   "url":  "https://example.com/shared/topic-2/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-3"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Shared Topic 3 (F3)",
+                                                                   "url":  "https://example.com/shared/topic-3/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-3"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 3 Unique 4",
+                                                                   "url":  "https://example.com/f3/unique-4/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-3"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 3 Unique 5",
+                                                                   "url":  "https://example.com/f3/unique-5/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-3"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 3 Unique 6",
+                                                                   "url":  "https://example.com/f3/unique-6/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-3"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 3 Unique 7",
+                                                                   "url":  "https://example.com/f3/unique-7/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-3"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 3 Unique 8",
+                                                                   "url":  "https://example.com/f3/unique-8/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-3"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 3 Unique 9",
+                                                                   "url":  "https://example.com/f3/unique-9/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-3"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 3 Unique 10",
+                                                                   "url":  "https://example.com/f3/unique-10/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-3"
+                                                                            ]
+                                                               }
+                                                           ],
+                                                "key":  "col_3",
+                                                "name":  "Collection 3",
+                                                "inherit_parent_properties":  false
+                                            }
+                                        ],
+                        "key":  "stash_3",
+                        "name":  "Stash 3",
+                        "inherit_parent_properties":  false
+                    },
+                    {
+                        "collections":  [
+                                            {
+                                                "acorns":  [
+                                                               {
+                                                                   "title":  "Shared Topic 1 (F4)",
+                                                                   "url":  "https://example.com/shared/topic-1/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-4"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Shared Topic 2 (F4)",
+                                                                   "url":  "https://example.com/shared/topic-2/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-4"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Shared Topic 3 (F4)",
+                                                                   "url":  "https://example.com/shared/topic-3/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-4"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 4 Unique 4",
+                                                                   "url":  "https://example.com/f4/unique-4/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-4"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 4 Unique 5",
+                                                                   "url":  "https://example.com/f4/unique-5/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-4"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 4 Unique 6",
+                                                                   "url":  "https://example.com/f4/unique-6/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-4"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 4 Unique 7",
+                                                                   "url":  "https://example.com/f4/unique-7/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-4"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 4 Unique 8",
+                                                                   "url":  "https://example.com/f4/unique-8/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-4"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 4 Unique 9",
+                                                                   "url":  "https://example.com/f4/unique-9/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-4"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 4 Unique 10",
+                                                                   "url":  "https://example.com/f4/unique-10/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-4"
+                                                                            ]
+                                                               }
+                                                           ],
+                                                "key":  "col_4",
+                                                "name":  "Collection 4",
+                                                "inherit_parent_properties":  false
+                                            }
+                                        ],
+                        "key":  "stash_4",
+                        "name":  "Stash 4",
+                        "inherit_parent_properties":  false
+                    },
+                    {
+                        "collections":  [
+                                            {
+                                                "acorns":  [
+                                                               {
+                                                                   "title":  "Shared Topic 1 (F5)",
+                                                                   "url":  "https://example.com/shared/topic-1/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-5"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Shared Topic 2 (F5)",
+                                                                   "url":  "https://example.com/shared/topic-2/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-5"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Shared Topic 3 (F5)",
+                                                                   "url":  "https://example.com/shared/topic-3/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-5"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 5 Unique 4",
+                                                                   "url":  "https://example.com/f5/unique-4/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-5"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 5 Unique 5",
+                                                                   "url":  "https://example.com/f5/unique-5/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-5"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 5 Unique 6",
+                                                                   "url":  "https://example.com/f5/unique-6/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-5"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 5 Unique 7",
+                                                                   "url":  "https://example.com/f5/unique-7/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-5"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 5 Unique 8",
+                                                                   "url":  "https://example.com/f5/unique-8/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-5"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 5 Unique 9",
+                                                                   "url":  "https://example.com/f5/unique-9/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-5"
+                                                                            ]
+                                                               },
+                                                               {
+                                                                   "title":  "Folder 5 Unique 10",
+                                                                   "url":  "https://example.com/f5/unique-10/",
+                                                                   "source_type":  "web",
+                                                                   "tags":  [
+                                                                                "cross",
+                                                                                "folder-5"
+                                                                            ]
+                                                               }
+                                                           ],
+                                                "key":  "col_5",
+                                                "name":  "Collection 5",
+                                                "inherit_parent_properties":  false
+                                            }
+                                        ],
+                        "key":  "stash_5",
+                        "name":  "Stash 5",
+                        "inherit_parent_properties":  false
+                    }
+                ],
+    "description":  "5 Stashes, 5 Collections, 50 Acorns with duplicates across different collections.",
+    "name":  "dup_cross_50"
+}

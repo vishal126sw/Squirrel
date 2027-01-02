@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { RestoreTrashTarget, TrashItem } from '@squirrel/core';
 import type { UseTrashResult } from '@squirrel/core/hooks';
 import { copy } from '@squirrel/ui';
-import { NodeIcon } from './Icons';
+import { AcornIcon, NodeIcon } from './Icons';
 
 export interface RecycleBinPopoverProps {
   trashState: UseTrashResult;
@@ -405,18 +405,24 @@ export function RecycleBinPopover({
                         onChange={() => toggleCheck(item.id)}
                       />
                       <span className="sq-bin-node-icon" aria-hidden="true">
-                        <NodeIcon
-                          itemType={item.entity_type === 'stash' ? 'folder' : 'list'}
-                          iconToken={item.icon_token}
-                          size={14}
-                        />
+                        {item.entity_type === 'acorn' ? (
+                          <AcornIcon size={14} />
+                        ) : (
+                          <NodeIcon
+                            itemType={item.entity_type === 'stash' ? 'folder' : 'list'}
+                            iconToken={item.icon_token}
+                            size={14}
+                          />
+                        )}
                       </span>
                       <span className="sq-bin-item-meta">
                         <span className="sq-bin-item-name">{item.name}</span>
                         <span className="sq-bin-item-type">
                           {item.entity_type === 'stash'
                             ? copy.entities.folder
-                            : copy.entities.list}
+                            : item.entity_type === 'collection'
+                              ? copy.entities.list
+                              : copy.entities.item}
                           {item.deleted_children_count > 0
                             ? ` · ${item.deleted_children_count} child`
                             : ''}

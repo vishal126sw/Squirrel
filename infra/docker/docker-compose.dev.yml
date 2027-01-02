@@ -18,6 +18,8 @@ services:
       LOG_LEVEL: ${LOG_LEVEL:-debug}
     volumes:
       - ../../apps/api/src:/app/src:cached
+      - ../../apps/api/scripts:/app/scripts:ro
+      - ../../apps/api/seeds:/app/seeds:ro
       - squirrel_db_data:/data
     command:
       - uvicorn

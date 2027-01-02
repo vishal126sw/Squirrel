@@ -5,7 +5,7 @@ from __future__ import annotations
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from src.db.models import ListModel, utc_now
+from src.db.models import ItemListLink, ItemModel, ListModel, utc_now
 from src.trash.schemas import (
     EmptyTrashResponse,
     RestoredTrashItem,
@@ -53,6 +53,25 @@ def list_trash(db: Session) -> TrashListResponse:
         if row.parent_id:
             children_by_parent.setdefault(row.parent_id, []).append(row)
 
+    acorn_rows = (
+        db.execute(
+            select(ItemModel)
+            .where(ItemModel.is_deleted.is_(True))
+            .order_by(ItemModel.updated_at.desc())
+        )
+        .scalars()
+        .all()
+    )
+    acorn_links = db.execute(
+        select(ItemListLink.item_id, ItemListLink.list_id).where(
+            ItemListLink.is_deleted.is_(False)
+        )
+    ).all()
+    primary_list_by_item: dict[str, str] = {}
+    for item_id, list_id in acorn_links:
+        if item_id not in primary_list_by_item:
+            primary_list_by_item[item_id] = list_id
+
     items = [
         TrashItem(
             id=row.id,
@@ -69,6 +88,19 @@ def list_trash(db: Session) -> TrashListResponse:
         )
         for row in rows
     ]
+    items.extend(
+        TrashItem(
+            id=item.id,
+            name=item.title or item.url,
+            entity_type="acorn",
+            parent_id=primary_list_by_item.get(item.id),
+            icon_token=None,
+            deleted_children_count=0,
+            deleted_at=item.updated_at,
+        )
+        for item in acorn_rows
+    )
+    items.sort(key=lambda i: i.deleted_at, reverse=True)
     return TrashListResponse(items=items)
 
 
@@ -116,11 +148,19 @@ def restore_trash_items(
     restoring_ids = {t.id for t in targets if t.id in deleted_by_id}
     valid_parent_ids = active_ids | restoring_ids
 
-    # Restore stashes before collections for deterministic ordering.
+    # Restore stashes before collections, and collections before acorns.
+    order_rank = {"stash": 0, "collection": 1, "acorn": 2}
     ordered_targets = sorted(
         targets,
-        key=lambda t: (0 if t.entity_type == "stash" else 1),
+        key=lambda t: order_rank.get(t.entity_type, 2),
     )
+
+    deleted_acorns = (
+        db.execute(select(ItemModel).where(ItemModel.is_deleted.is_(True)))
+        .scalars()
+        .all()
+    )
+    deleted_acorns_by_id = {a.id: a for a in deleted_acorns}
 
     restored: list[RestoredTrashItem] = []
     not_found: list[str] = []
@@ -131,6 +171,45 @@ def restore_trash_items(
         if target.id in seen:
             continue
         seen.add(target.id)
+
+        if target.entity_type == "acorn":
+            acorn = deleted_acorns_by_id.get(target.id)
+            if acorn is None or not acorn.is_deleted:
+                not_found.append(target.id)
+                continue
+            acorn.is_deleted = False
+            acorn.updated_at = now
+            links = (
+                db.execute(
+                    select(ItemListLink).where(
+                        ItemListLink.item_id == acorn.id,
+                        ItemListLink.is_deleted.is_(False),
+                    )
+                )
+                .scalars()
+                .all()
+            )
+            restored_to_root = False
+            parent_list_id: str | None = None
+            for lnk in links:
+                if lnk.list_id in valid_parent_ids:
+                    if parent_list_id is None:
+                        parent_list_id = lnk.list_id
+                else:
+                    lnk.is_deleted = True
+                    lnk.updated_at = now
+                    restored_to_root = True
+
+            restored.append(
+                RestoredTrashItem(
+                    id=acorn.id,
+                    name=acorn.title or acorn.url,
+                    entity_type="acorn",
+                    parent_id=parent_list_id,
+                    restored_to_root=restored_to_root and parent_list_id is None,
+                )
+            )
+            continue
 
         row = deleted_by_id.get(target.id)
         if row is None or not row.is_deleted:
@@ -166,22 +245,37 @@ def restore_trash_items(
 
 
 def empty_trash(db: Session) -> EmptyTrashResponse:
-    """Permanently delete all soft-deleted Stashes and Collections."""
-    result = db.execute(delete(ListModel).where(ListModel.is_deleted.is_(True)))
+    """Permanently delete all soft-deleted Stashes, Collections, and Acorns."""
+    res_items = db.execute(delete(ItemModel).where(ItemModel.is_deleted.is_(True)))
+    res_lists = db.execute(delete(ListModel).where(ListModel.is_deleted.is_(True)))
     db.commit()
-    return EmptyTrashResponse(deleted_count=int(result.rowcount or 0))
+    return EmptyTrashResponse(
+        deleted_count=int((res_items.rowcount or 0) + (res_lists.rowcount or 0))
+    )
 
 
 def delete_trash_items(
     db: Session, payload: RestoreTrashRequest
 ) -> EmptyTrashResponse:
-    """Permanently delete selected soft-deleted Stashes and Collections."""
-    target_ids = [t.id for t in payload.items]
-    result = db.execute(
-        delete(ListModel).where(
-            ListModel.id.in_(target_ids),
-            ListModel.is_deleted.is_(True),
+    """Permanently delete selected soft-deleted Stashes, Collections, and Acorns."""
+    list_ids = [t.id for t in payload.items if t.entity_type in ("stash", "collection")]
+    acorn_ids = [t.id for t in payload.items if t.entity_type == "acorn"]
+    count = 0
+    if list_ids:
+        res_lists = db.execute(
+            delete(ListModel).where(
+                ListModel.id.in_(list_ids),
+                ListModel.is_deleted.is_(True),
+            )
         )
-    )
+        count += int(res_lists.rowcount or 0)
+    if acorn_ids:
+        res_items = db.execute(
+            delete(ItemModel).where(
+                ItemModel.id.in_(acorn_ids),
+                ItemModel.is_deleted.is_(True),
+            )
+        )
+        count += int(res_items.rowcount or 0)
     db.commit()
-    return EmptyTrashResponse(deleted_count=int(result.rowcount or 0))
+    return EmptyTrashResponse(deleted_count=count)

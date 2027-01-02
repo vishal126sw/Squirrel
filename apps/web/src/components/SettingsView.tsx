@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import type { FolderTreeNode } from '@squirrel/core';
 import {
   GEMINI_MODELS,
   type GeminiModelId,
@@ -6,12 +7,14 @@ import {
   type UseKeyboardShortcutsResult,
   type UseNotificationsResult,
 } from '@squirrel/core/hooks';
+import { ExportSection } from './ExportSection';
 import { KeyboardShortcutsSection } from './KeyboardShortcutsSection';
 
 export interface SettingsViewProps {
   geminiToken: UseEphemeralSecretResult;
   notifications: UseNotificationsResult;
   shortcuts: UseKeyboardShortcutsResult;
+  treeNodes: FolderTreeNode[];
 }
 
 // Accept general Google/Gemini API key formats (AIza..., AQ...., etc.) without forcing a single prefix
@@ -31,6 +34,7 @@ export function SettingsView({
   geminiToken,
   notifications,
   shortcuts,
+  treeNodes,
 }: SettingsViewProps) {
   const [showToken, setShowToken] = useState<boolean>(false);
   const [infoOpen, setInfoOpen] = useState<boolean>(false);
@@ -310,47 +314,49 @@ export function SettingsView({
               onChange={(e) => setTtlDraft(e.target.value)}
             />
 
-            <button
-              type="button"
-              className={`sq-icon-action-btn ${geminiToken.hideTimer ? 'sq-icon-btn--active' : ''}`}
-              title={geminiToken.hideTimer ? 'Show countdown timer' : 'Hide countdown timer'}
-              aria-label={geminiToken.hideTimer ? 'Show countdown timer' : 'Hide countdown timer'}
-              aria-pressed={geminiToken.hideTimer}
-              onClick={() => geminiToken.setHideTimer(!geminiToken.hideTimer)}
-            >
-              {geminiToken.hideTimer ? (
-                <svg
-                  width="15"
-                  height="15"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
-                  <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
-                  <line x1="1" y1="1" x2="23" y2="23" />
-                </svg>
-              ) : (
-                <svg
-                  width="15"
-                  height="15"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="9" />
-                  <polyline points="12 7 12 12 15 14" />
-                </svg>
-              )}
-            </button>
+            {geminiToken.hasSecret && geminiToken.isValid && (
+              <button
+                type="button"
+                className={`sq-icon-action-btn ${geminiToken.hideTimer ? 'sq-icon-btn--active' : ''}`}
+                title={geminiToken.hideTimer ? 'Show countdown timer' : 'Hide countdown timer'}
+                aria-label={geminiToken.hideTimer ? 'Show countdown timer' : 'Hide countdown timer'}
+                aria-pressed={geminiToken.hideTimer}
+                onClick={() => geminiToken.setHideTimer(!geminiToken.hideTimer)}
+              >
+                {geminiToken.hideTimer ? (
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                    <line x1="1" y1="1" x2="23" y2="23" />
+                  </svg>
+                ) : (
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="9" />
+                    <polyline points="12 7 12 12 15 14" />
+                  </svg>
+                )}
+              </button>
+            )}
 
             <select
               className="sq-input"
@@ -387,6 +393,8 @@ export function SettingsView({
       </section>
 
       <KeyboardShortcutsSection shortcuts={shortcuts} />
+
+      <ExportSection nodes={treeNodes} notifications={notifications} />
 
       <div
         className="sq-tabular"

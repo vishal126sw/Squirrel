@@ -127,6 +127,20 @@ async function pingGeminiToken(token: string): Promise<{ ok: boolean; error?: st
   }
 }
 
+const MODEL_STORAGE_KEY = 'squirrel.geminiModelId';
+
+function loadSavedModelId(fallback: GeminiModelId): GeminiModelId {
+  try {
+    const saved = window.localStorage.getItem(MODEL_STORAGE_KEY);
+    if (saved && GEMINI_MODELS.some((m) => m.id === saved)) {
+      return saved as GeminiModelId;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return fallback;
+}
+
 export function useEphemeralSecret(
   options: UseEphemeralSecretOptions = {},
 ): UseEphemeralSecretResult {
@@ -136,9 +150,17 @@ export function useEphemeralSecret(
   const [isValid, setIsValid] = useState<boolean>(false);
   const [validating, setValidating] = useState<boolean>(false);
   const [validationError, setValidationError] = useState<string | null>(null);
-  const [modelId, setModelId] = useState<GeminiModelId>(
-    options.defaultModelId ?? 'gemini-helium',
+  const [modelId, setModelIdState] = useState<GeminiModelId>(() =>
+    loadSavedModelId(options.defaultModelId ?? 'gemini-3.5-flash-lite'),
   );
+  const setModelId = useCallback((id: GeminiModelId) => {
+    setModelIdState(id);
+    try {
+      window.localStorage.setItem(MODEL_STORAGE_KEY, id);
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
   const [hideTimer, setHideTimer] = useState<boolean>(false);
   const [ttlMinutes, setTtlMinutesState] = useState<number>(initialTtl);
   const [expiresAt, setExpiresAt] = useState<number | null>(null);

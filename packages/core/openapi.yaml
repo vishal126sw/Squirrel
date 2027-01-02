@@ -729,6 +729,24 @@ paths:
         "200":
           description: Dead link scan results.
 
+  /v1/export:
+    get:
+      operationId: export_data
+      tags: [export]
+      summary: Export Stashes, Collections, Acorns, and Traits as JSON or Markdown
+      parameters:
+        - name: format
+          in: query
+          required: false
+          schema: { type: string, enum: [json, md], default: json }
+        - name: scope
+          in: query
+          required: false
+          schema: { type: string, default: all }
+      responses:
+        "200":
+          description: Downloadable JSON or Markdown export file.
+
 components:
   securitySchemes:
     UserJWT:

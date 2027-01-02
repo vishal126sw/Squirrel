@@ -1,0 +1,65 @@
+{
+  "name": "small",
+  "description": "A small starter hierarchy with 2 Stashes, 2 Collections, and 4 Acorns.",
+  "stashes": [
+    {
+      "key": "reading",
+      "name": "Reading List",
+      "description": "Articles and essays to read later.",
+      "inherit_parent_properties": false,
+      "traits": [
+        { "label": "Priority", "type": "select", "options": ["High", "Medium", "Low"] }
+      ],
+      "collections": [
+        {
+          "key": "tech_articles",
+          "name": "Tech Articles",
+          "inherit_parent_properties": true,
+          "acorns": [
+            {
+              "url": "https://news.ycombinator.com/",
+              "source_type": "web",
+              "title": "Hacker News",
+              "tags": ["news", "tech"],
+              "trait_values": { "Priority": "High" }
+            },
+            {
+              "url": "https://martinfowler.com/",
+              "source_type": "web",
+              "title": "Martin Fowler",
+              "tags": ["architecture"],
+              "trait_values": { "Priority": "Medium" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "reels",
+      "name": "Inspiration",
+      "description": "Saved visual references and reels.",
+      "inherit_parent_properties": false,
+      "collections": [
+        {
+          "key": "ui_clips",
+          "name": "UI Clips",
+          "inherit_parent_properties": false,
+          "acorns": [
+            {
+              "url": "https://www.instagram.com/reel/DfY3CZ_BkXd/",
+              "source_type": "instagram_reel",
+              "title": "Micro-interaction Reel",
+              "tags": ["ui", "motion"]
+            },
+            {
+              "url": "https://hackertube.org/",
+              "source_type": "web",
+              "title": "HackerTube",
+              "tags": ["video", "talks"]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

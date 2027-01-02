@@ -13,6 +13,7 @@ from fastapi.responses import JSONResponse
 from src.config import settings
 from src.db.session import check_db_health, init_db
 from src.cleanup.router import router as cleanup_router
+from src.export.router import router as export_router
 from src.items.router import router as items_router
 from src.lists.router import folders_router, router as lists_router
 from src.moves.router import router as moves_router
@@ -93,3 +94,4 @@ app.include_router(moves_router)
 app.include_router(trash_router)
 app.include_router(search_router)
 app.include_router(cleanup_router)
+app.include_router(export_router)

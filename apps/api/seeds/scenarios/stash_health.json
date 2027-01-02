@@ -1,0 +1,64 @@
+{
+  "name": "stash_health",
+  "description": "Same-collection duplicates, cross-collection duplicates, and dead/unreachable links for testing Stash Health.",
+  "stashes": [
+    {
+      "key": "health_a",
+      "name": "Cleanup Lab A",
+      "inherit_parent_properties": false,
+      "collections": [
+        {
+          "key": "col_a",
+          "name": "Duplicates Same",
+          "inherit_parent_properties": false,
+          "acorns": [
+            {
+              "url": "https://news.ycombinator.com/",
+              "source_type": "web",
+              "title": "Hacker News (Original)",
+              "tags": ["dup-same"]
+            },
+            {
+              "url": "https://www.news.ycombinator.com/?utm_source=test",
+              "source_type": "web",
+              "title": "Hacker News (Tracking Copy)",
+              "tags": ["dup-same"]
+            },
+            {
+              "url": "https://nonexistent.squirrel.invalid/dead-link",
+              "source_type": "web",
+              "title": "Broken Domain Link",
+              "tags": ["dead"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "health_b",
+      "name": "Cleanup Lab B",
+      "inherit_parent_properties": false,
+      "collections": [
+        {
+          "key": "col_b",
+          "name": "Duplicates Cross",
+          "inherit_parent_properties": false,
+          "acorns": [
+            {
+              "url": "https://news.ycombinator.com",
+              "source_type": "web",
+              "title": "Hacker News (Cross Copy)",
+              "tags": ["dup-cross"]
+            },
+            {
+              "url": "https://httpstat.us/404",
+              "source_type": "web",
+              "title": "Simulated 404 Link",
+              "tags": ["dead"]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

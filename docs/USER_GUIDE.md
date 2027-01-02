@@ -87,10 +87,16 @@ Open **Settings** via the gear icon (`⚙`) at the bottom-right of the sidebar.
 - **Supported Actions:** **Search**, **Ask** (triggers the same Settings notification if no valid token is set), **Go to Settings**, **Go to Home**, **New Stash**, **New Collection**, and **Toggle Sidebar** (runs the animated Running Squirrel transition).
 - **Safe Recording:** Click any binding to record a new combo (`Esc` cancels), use **Clear All** to unbind every shortcut at once (or the row **×** to clear one), warns on internal conflicts (with one-click **Swap**) and browser-reserved combos, and ignores shortcuts while typing in inputs.
 
+## Export (Settings)
+
+- **Lossless JSON & Human-Readable Markdown:** Choose **Whole App** or any specific **Stash / Collection** and click **Export JSON** or **Export Markdown** (`GET /v1/export`) to download a dated file (`squirrel-export-YYYY-MM-DD.json` / `.md`).
+- **Secrets Excluded:** The ephemeral Gemini API token and local secrets are never included in exported files.
+
 ---
 
 ## Changelog / Last Updated
 
+- **2027-01-02 (`0.2.1`):** Added **Export** section in **Settings** (`GET /v1/export?format=json|md&scope=...`) supporting Whole App or single Stash/Collection downloads with secrets excluded.
 - **2027-01-02 (`0.1.19`):** Added **Stash Health / Cleanup** dropdown & modal (**Duplicates** + on-demand **Dead / Unreachable Links** scan) and **Auto-Enrich on "Stash it"** (`POST /v1/enrich` + optional in-memory Gemini **Suggest Tags** button).
 - **2027-01-01:** Updated **Keyboard shortcuts** in **Settings** with an Acorn & Paper sliding toggle switch, blank initial bindings, rows revealed only when enabled, and **Clear All** replacing **Reset to Defaults**.
 - **2027-01-01:** Added opt-in **Keyboard shortcuts** section in **Settings** (`useKeyboardShortcuts.ts`, off by default, local-only) with click-to-record, conflict swap, browser-reserved warnings, and the Running Squirrel sidebar toggle shortcut.

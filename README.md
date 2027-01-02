@@ -8,6 +8,23 @@ Self-hosted, local-first **"Save-It-Later"** application for capturing and organ
 >
 > **Releases:** On every release, bump the root [`VERSION`](VERSION) file and add a corresponding entry to [`CHANGELOG.md`](CHANGELOG.md).
 
+## Test Scenarios & Seeding
+
+Reusable JSON scenarios live in `apps/api/seeds/scenarios/` (`small`, `deep_inheritance`, `stash_health`). Run them inside your running API container:
+
+```powershell
+# List available scenarios
+docker exec squirrel-api python scripts/seed.py --list
+
+# Seed a scenario (keeps existing data)
+docker exec squirrel-api python scripts/seed.py small
+
+# Wipe existing rows and seed fresh
+docker exec squirrel-api python scripts/seed.py deep_inheritance --reset
+```
+
+To add a new scenario, drop a `<name>.json` file in `apps/api/seeds/scenarios/` following the structure of `small.json`.
+
 ## Monorepo Layout
 
 ```text

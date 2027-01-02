@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-TrashEntityType = Literal["stash", "collection"]
+TrashEntityType = Literal["stash", "collection", "acorn"]
 
 
 class TrashItem(BaseModel):

@@ -540,6 +540,7 @@ export function App() {
     await itemsState.deleteItem(id);
     await tree.refresh();
     await rootLists.refresh();
+    await trash.refresh();
   };
 
   const handleToggleRead = async (id: string, nextRead: boolean) => {
@@ -605,6 +606,7 @@ export function App() {
                 geminiToken={geminiToken}
                 notifications={notifications}
                 shortcuts={shortcuts}
+                treeNodes={tree.nodes}
               />
             ) : (
               <>
