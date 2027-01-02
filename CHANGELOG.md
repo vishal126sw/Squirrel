@@ -4,6 +4,19 @@ All notable changes to **Squirrel** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2027-01-02
+### Upgrade Ask assistant from read-only to modifable  actions
+- Ask: Two-Phase Confirmed Actions (Preview & Confirm)
+- Ask: Expanded Action Allowlist (Move, Create Stash/Collection, Add/Edit Trait, Soft-Delete, Create Acorns, Rename)
+- Ask: Strict Scope Enforcement
+- Ask: Undo Support & Client-Side Validation
+- Ask: Updated Proposal Wording
+- Ask: Short-Term In-Memory Follow-Up Context
+- Ask: Bulk URL Parsing & Follow-Up Carry-Over (`create_acorns`)
+- Ask: Info Icon Popover for Permitted Actions
+- Ask: Sequenced Rename Animation (Rename -> Pause -> Slide)
+- Ask: Graceful High-Demand / 503 Error Handling & Retry
+
 ## [0.2.1] - 2027-01-02
 - Add Export Feature as json or md 
 - add seed scenario to add data for testing

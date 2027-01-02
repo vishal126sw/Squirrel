@@ -1,82 +1,109 @@
 {
-  "name": "deep_inheritance",
-  "description": "Deep nested hierarchy demonstrating one-way Trait inheritance and isolation.",
-  "stashes": [
-    {
-      "key": "design",
-      "name": "Design",
-      "description": "Top-level Design stash with shared Traits.",
-      "inherit_parent_properties": false,
-      "traits": [
-        { "label": "Rating", "type": "number" },
-        { "label": "Reviewed", "type": "checkbox" }
-      ],
-      "children": [
-        {
-          "key": "motion",
-          "name": "Motion",
-          "description": "Inherits Rating & Reviewed from Design and adds Duration.",
-          "inherit_parent_properties": true,
-          "traits": [
-            { "label": "Duration", "type": "text" }
-          ],
-          "collections": [
-            {
-              "key": "ui_reels",
-              "name": "UI Reels",
-              "inherit_parent_properties": true,
-              "traits": [
-                { "label": "Tool", "type": "select", "options": ["Figma", "Rive", "CSS"] }
-              ],
-              "acorns": [
-                {
-                  "url": "https://www.instagram.com/reel/C8example01/",
-                  "source_type": "instagram_reel",
-                  "title": "Hinged Lid Transition",
-                  "tags": ["motion", "svg"],
-                  "trait_values": {
-                    "Rating": 5,
-                    "Reviewed": true,
-                    "Duration": "0:18",
-                    "Tool": "CSS"
-                  }
-                },
-                {
-                  "url": "https://www.youtube.com/watch?v=VCmCSWR4rcw",
-                  "source_type": "web",
-                  "title": "Motion Study Breakdown",
-                  "tags": ["animation"],
-                  "trait_values": {
-                    "Rating": 4,
-                    "Reviewed": false,
-                    "Duration": "12:04",
-                    "Tool": "Figma"
-                  }
-                }
-              ]
-            },
-            {
-              "key": "isolated_refs",
-              "name": "Isolated Refs (No Inherit)",
-              "inherit_parent_properties": false,
-              "traits": [
-                { "label": "Note", "type": "text" }
-              ],
-              "acorns": [
-                {
-                  "url": "https://nptel.ac.in/courses#q=meta",
-                  "source_type": "web",
-                  "title": "NPTEL Courses",
-                  "tags": ["learning"],
-                  "trait_values": {
-                    "Note": "Should NOT inherit Rating/Reviewed/Duration"
-                  }
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    }
-  ]
+    "name":  "deep_inheritance",
+    "description":  "Deep nested hierarchy demonstrating one-way Trait inheritance and isolation.",
+    "stashes":  [
+                    {
+                        "key":  "design",
+                        "name":  "Design",
+                        "description":  "Top-level Design stash with shared Traits.",
+                        "inherit_parent_properties":  false,
+                        "traits":  [
+                                       {
+                                           "label":  "Rating",
+                                           "type":  "number"
+                                       },
+                                       {
+                                           "label":  "Reviewed",
+                                           "type":  "checkbox"
+                                       }
+                                   ],
+                        "children":  [
+                                         {
+                                             "key":  "motion",
+                                             "name":  "Motion",
+                                             "description":  "Inherits Rating \u0026 Reviewed from Design and adds Duration.",
+                                             "inherit_parent_properties":  true,
+                                             "traits":  [
+                                                            {
+                                                                "label":  "Duration",
+                                                                "type":  "text"
+                                                            }
+                                                        ],
+                                             "collections":  [
+                                                                 {
+                                                                     "key":  "ui_reels",
+                                                                     "name":  "UI Reels",
+                                                                     "inherit_parent_properties":  true,
+                                                                     "traits":  [
+                                                                                    {
+                                                                                        "label":  "Tool",
+                                                                                        "type":  "select",
+                                                                                        "options":  [
+                                                                                                        "Figma",
+                                                                                                        "Rive",
+                                                                                                        "CSS"
+                                                                                                    ]
+                                                                                    }
+                                                                                ],
+                                                                     "acorns":  [
+                                                                                    {
+                                                                                        "url":  "https://www.youtube.com/watch?v=kCc8FmEb1nY",
+                                                                                        "source_type":  "web",
+                                                                                        "title":  "Let\u0027s build GPT from scratch",
+                                                                                        "tags":  [
+                                                                                                     "motion",
+                                                                                                     "svg"
+                                                                                                 ],
+                                                                                        "trait_values":  {
+                                                                                                             "Rating":  5,
+                                                                                                             "Reviewed":  true,
+                                                                                                             "Duration":  "0:18",
+                                                                                                             "Tool":  "CSS"
+                                                                                                         }
+                                                                                    },
+                                                                                    {
+                                                                                        "url":  "https://www.youtube.com/watch?v=zjkBMFhNj_g",
+                                                                                        "source_type":  "web",
+                                                                                        "title":  "Intro to Large Language Models",
+                                                                                        "tags":  [
+                                                                                                     "animation"
+                                                                                                 ],
+                                                                                        "trait_values":  {
+                                                                                                             "Rating":  4,
+                                                                                                             "Reviewed":  false,
+                                                                                                             "Duration":  "12:04",
+                                                                                                             "Tool":  "Figma"
+                                                                                                         }
+                                                                                    }
+                                                                                ]
+                                                                 },
+                                                                 {
+                                                                     "key":  "isolated_refs",
+                                                                     "name":  "Isolated Refs (No Inherit)",
+                                                                     "inherit_parent_properties":  false,
+                                                                     "traits":  [
+                                                                                    {
+                                                                                        "label":  "Note",
+                                                                                        "type":  "text"
+                                                                                    }
+                                                                                ],
+                                                                     "acorns":  [
+                                                                                    {
+                                                                                        "url":  "https://www.paulgraham.com/makersschedule.html",
+                                                                                        "source_type":  "web",
+                                                                                        "title":  "Maker\u0027s Schedule, Manager\u0027s Schedule",
+                                                                                        "tags":  [
+                                                                                                     "learning"
+                                                                                                 ],
+                                                                                        "trait_values":  {
+                                                                                                             "Note":  "Should NOT inherit Rating/Reviewed/Duration"
+                                                                                                         }
+                                                                                    }
+                                                                                ]
+                                                                 }
+                                                             ]
+                                         }
+                                     ]
+                    }
+                ]
 }

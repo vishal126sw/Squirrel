@@ -428,7 +428,7 @@ export function SavedItemsView({
                 const platform = detectUrlPlatform(item.url);
                 const isReel = item.source_type === 'instagram_reel';
                 return (
-                  <tr key={item.id}>
+                  <tr key={item.id} data-item-id={item.id}>
                     <td>
                       <button
                         type="button"
@@ -501,22 +501,23 @@ export function SavedItemsView({
               ) : undefined;
 
             return (
-              <SavedItemCard
-                key={item.id}
-                id={item.id}
-                title={formatDisplayTitle(item)}
-                url={item.url}
-                sourceType={item.source_type}
-                siteLabel={platform.siteLabel}
-                notes={item.notes}
-                tags={item.tags}
-                isRead={item.is_read}
-                savedAtLabel={formatDateLabel(item.created_at)}
-                propertiesSlot={propertiesSlot}
-                onOpen={(_id, url) => window.open(url, '_blank', 'noopener,noreferrer')}
-                onToggleRead={(id, nextRead) => void onToggleRead(id, nextRead)}
-                onDelete={(id) => void onDeleteItem(id)}
-              />
+              <div key={item.id} data-item-id={item.id}>
+                <SavedItemCard
+                  id={item.id}
+                  title={formatDisplayTitle(item)}
+                  url={item.url}
+                  sourceType={item.source_type}
+                  siteLabel={platform.siteLabel}
+                  notes={item.notes}
+                  tags={item.tags}
+                  isRead={item.is_read}
+                  savedAtLabel={formatDateLabel(item.created_at)}
+                  propertiesSlot={propertiesSlot}
+                  onOpen={(_id, url) => window.open(url, '_blank', 'noopener,noreferrer')}
+                  onToggleRead={(id, nextRead) => void onToggleRead(id, nextRead)}
+                  onDelete={(id) => void onDeleteItem(id)}
+                />
+              </div>
             );
           })}
         </div>

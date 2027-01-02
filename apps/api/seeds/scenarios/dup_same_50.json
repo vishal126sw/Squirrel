@@ -5,8 +5,8 @@
                                             {
                                                 "acorns":  [
                                                                {
-                                                                   "title":  "Folder 1 Item 1",
-                                                                   "url":  "https://example.com/f1/item-1/",
+                                                                   "title":  "YouTube Talk 1",
+                                                                   "url":  "https://www.youtube.com/watch?v=SGJ5cZnoodY",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -14,8 +14,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 1 Item 2",
-                                                                   "url":  "https://example.com/f1/item-2/",
+                                                                   "title":  "YouTube Talk 2",
+                                                                   "url":  "https://www.youtube.com/watch?v=qyt6-eag-dA",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -23,8 +23,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 1 Item 3",
-                                                                   "url":  "https://example.com/f1/item-3/",
+                                                                   "title":  "But what is a neural network?",
+                                                                   "url":  "https://www.youtube.com/watch?v=aircAruvnKk",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -32,8 +32,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 1 Item 4",
-                                                                   "url":  "https://example.com/f1/item-4/",
+                                                                   "title":  "Gradient descent, how neural networks learn",
+                                                                   "url":  "https://www.youtube.com/watch?v=IHZwWFHWa-w",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -41,8 +41,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 1 Item 5",
-                                                                   "url":  "https://example.com/f1/item-5/",
+                                                                   "title":  "Let\u0027s build GPT from scratch",
+                                                                   "url":  "https://www.youtube.com/watch?v=kCc8FmEb1nY",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -50,8 +50,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 1 Item 6",
-                                                                   "url":  "https://example.com/f1/item-6/",
+                                                                   "title":  "Intro to Large Language Models",
+                                                                   "url":  "https://www.youtube.com/watch?v=zjkBMFhNj_g",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -59,8 +59,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 1 Item 7",
-                                                                   "url":  "https://example.com/f1/item-7/",
+                                                                   "title":  "Hacker News Best",
+                                                                   "url":  "https://news.ycombinator.com/best",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -68,8 +68,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 1 Item 1 (Dup)",
-                                                                   "url":  "https://www.example.com/f1/item-1/?utm_source=dup",
+                                                                   "title":  "YouTube Talk 1 (Dup)",
+                                                                   "url":  "https://www.youtube.com/watch?v=SGJ5cZnoodY\u0026utm_source=dup8",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -77,8 +77,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 1 Item 2 (Dup)",
-                                                                   "url":  "https://example.com/f1/item-2",
+                                                                   "title":  "YouTube Talk 2 (Dup)",
+                                                                   "url":  "https://www.youtube.com/watch?v=qyt6-eag-dA\u0026utm_source=dup9",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -86,8 +86,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 1 Item 3 (Dup)",
-                                                                   "url":  "https://example.com/f1/item-3/",
+                                                                   "title":  "But what is a neural network? (Dup)",
+                                                                   "url":  "https://www.youtube.com/watch?v=aircAruvnKk\u0026utm_source=dup10",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -109,8 +109,8 @@
                                             {
                                                 "acorns":  [
                                                                {
-                                                                   "title":  "Folder 2 Item 1",
-                                                                   "url":  "https://example.com/f2/item-1/",
+                                                                   "title":  "Hacker News",
+                                                                   "url":  "https://news.ycombinator.com/news",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -118,8 +118,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 2 Item 2",
-                                                                   "url":  "https://example.com/f2/item-2/",
+                                                                   "title":  "Show HN",
+                                                                   "url":  "https://news.ycombinator.com/show",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -127,8 +127,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 2 Item 3",
-                                                                   "url":  "https://example.com/f2/item-3/",
+                                                                   "title":  "Ask HN",
+                                                                   "url":  "https://news.ycombinator.com/ask",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -136,8 +136,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 2 Item 4",
-                                                                   "url":  "https://example.com/f2/item-4/",
+                                                                   "title":  "Hacker News Classic",
+                                                                   "url":  "https://news.ycombinator.com/classic",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -145,8 +145,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 2 Item 5",
-                                                                   "url":  "https://example.com/f2/item-5/",
+                                                                   "title":  "Hacker News Lists",
+                                                                   "url":  "https://news.ycombinator.com/lists",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -154,8 +154,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 2 Item 6",
-                                                                   "url":  "https://example.com/f2/item-6/",
+                                                                   "title":  "Paul Graham Essays",
+                                                                   "url":  "https://www.paulgraham.com/articles.html",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -163,8 +163,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 2 Item 7",
-                                                                   "url":  "https://example.com/f2/item-7/",
+                                                                   "title":  "Do Things that Don\u0027t Scale",
+                                                                   "url":  "https://www.paulgraham.com/ds.html",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -172,8 +172,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 2 Item 1 (Dup)",
-                                                                   "url":  "https://www.example.com/f2/item-1/?utm_source=dup",
+                                                                   "title":  "Hacker News (Dup)",
+                                                                   "url":  "https://news.ycombinator.com/news?utm_source=dup8",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -181,8 +181,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 2 Item 2 (Dup)",
-                                                                   "url":  "https://example.com/f2/item-2",
+                                                                   "title":  "Show HN (Dup)",
+                                                                   "url":  "https://news.ycombinator.com/show?utm_source=dup9",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -190,8 +190,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 2 Item 3 (Dup)",
-                                                                   "url":  "https://example.com/f2/item-3/",
+                                                                   "title":  "Ask HN (Dup)",
+                                                                   "url":  "https://news.ycombinator.com/ask?utm_source=dup10",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -213,8 +213,8 @@
                                             {
                                                 "acorns":  [
                                                                {
-                                                                   "title":  "Folder 3 Item 1",
-                                                                   "url":  "https://example.com/f3/item-1/",
+                                                                   "title":  "How to Do Great Work",
+                                                                   "url":  "https://www.paulgraham.com/greatwork.html",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -222,8 +222,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 3 Item 2",
-                                                                   "url":  "https://example.com/f3/item-2/",
+                                                                   "title":  "Maker\u0027s Schedule, Manager\u0027s Schedule",
+                                                                   "url":  "https://www.paulgraham.com/makersschedule.html",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -231,8 +231,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 3 Item 3",
-                                                                   "url":  "https://example.com/f3/item-3/",
+                                                                   "title":  "Hackers and Painters",
+                                                                   "url":  "https://www.paulgraham.com/hp.html",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -240,8 +240,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 3 Item 4",
-                                                                   "url":  "https://example.com/f3/item-4/",
+                                                                   "title":  "Netflix TechBlog",
+                                                                   "url":  "https://netflixtechblog.com/",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -249,8 +249,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 3 Item 5",
-                                                                   "url":  "https://example.com/f3/item-5/",
+                                                                   "title":  "Stripe Engineering Blog",
+                                                                   "url":  "https://stripe.com/blog/engineering",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -258,8 +258,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 3 Item 6",
-                                                                   "url":  "https://example.com/f3/item-6/",
+                                                                   "title":  "GitHub Engineering Blog",
+                                                                   "url":  "https://github.blog/category/engineering/",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -267,8 +267,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 3 Item 7",
-                                                                   "url":  "https://example.com/f3/item-7/",
+                                                                   "title":  "YouTube Talk 1",
+                                                                   "url":  "https://www.youtube.com/watch?v=SGJ5cZnoodY",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -276,8 +276,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 3 Item 1 (Dup)",
-                                                                   "url":  "https://www.example.com/f3/item-1/?utm_source=dup",
+                                                                   "title":  "How to Do Great Work (Dup)",
+                                                                   "url":  "https://www.paulgraham.com/greatwork.html?utm_source=dup8",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -285,8 +285,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 3 Item 2 (Dup)",
-                                                                   "url":  "https://example.com/f3/item-2",
+                                                                   "title":  "Maker\u0027s Schedule, Manager\u0027s Schedule (Dup)",
+                                                                   "url":  "https://www.paulgraham.com/makersschedule.html?utm_source=dup9",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -294,8 +294,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 3 Item 3 (Dup)",
-                                                                   "url":  "https://example.com/f3/item-3/",
+                                                                   "title":  "Hackers and Painters (Dup)",
+                                                                   "url":  "https://www.paulgraham.com/hp.html?utm_source=dup10",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -317,8 +317,8 @@
                                             {
                                                 "acorns":  [
                                                                {
-                                                                   "title":  "Folder 4 Item 1",
-                                                                   "url":  "https://example.com/f4/item-1/",
+                                                                   "title":  "YouTube Talk 2",
+                                                                   "url":  "https://www.youtube.com/watch?v=qyt6-eag-dA",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -326,8 +326,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 4 Item 2",
-                                                                   "url":  "https://example.com/f4/item-2/",
+                                                                   "title":  "But what is a neural network?",
+                                                                   "url":  "https://www.youtube.com/watch?v=aircAruvnKk",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -335,8 +335,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 4 Item 3",
-                                                                   "url":  "https://example.com/f4/item-3/",
+                                                                   "title":  "Gradient descent, how neural networks learn",
+                                                                   "url":  "https://www.youtube.com/watch?v=IHZwWFHWa-w",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -344,8 +344,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 4 Item 4",
-                                                                   "url":  "https://example.com/f4/item-4/",
+                                                                   "title":  "Let\u0027s build GPT from scratch",
+                                                                   "url":  "https://www.youtube.com/watch?v=kCc8FmEb1nY",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -353,8 +353,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 4 Item 5",
-                                                                   "url":  "https://example.com/f4/item-5/",
+                                                                   "title":  "Intro to Large Language Models",
+                                                                   "url":  "https://www.youtube.com/watch?v=zjkBMFhNj_g",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -362,8 +362,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 4 Item 6",
-                                                                   "url":  "https://example.com/f4/item-6/",
+                                                                   "title":  "Hacker News Best",
+                                                                   "url":  "https://news.ycombinator.com/best",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -371,8 +371,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 4 Item 7",
-                                                                   "url":  "https://example.com/f4/item-7/",
+                                                                   "title":  "Hacker News",
+                                                                   "url":  "https://news.ycombinator.com/news",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -380,8 +380,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 4 Item 1 (Dup)",
-                                                                   "url":  "https://www.example.com/f4/item-1/?utm_source=dup",
+                                                                   "title":  "YouTube Talk 2 (Dup)",
+                                                                   "url":  "https://www.youtube.com/watch?v=qyt6-eag-dA\u0026utm_source=dup8",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -389,8 +389,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 4 Item 2 (Dup)",
-                                                                   "url":  "https://example.com/f4/item-2",
+                                                                   "title":  "But what is a neural network? (Dup)",
+                                                                   "url":  "https://www.youtube.com/watch?v=aircAruvnKk\u0026utm_source=dup9",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -398,8 +398,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 4 Item 3 (Dup)",
-                                                                   "url":  "https://example.com/f4/item-3/",
+                                                                   "title":  "Gradient descent, how neural networks learn (Dup)",
+                                                                   "url":  "https://www.youtube.com/watch?v=IHZwWFHWa-w\u0026utm_source=dup10",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -421,8 +421,8 @@
                                             {
                                                 "acorns":  [
                                                                {
-                                                                   "title":  "Folder 5 Item 1",
-                                                                   "url":  "https://example.com/f5/item-1/",
+                                                                   "title":  "Show HN",
+                                                                   "url":  "https://news.ycombinator.com/show",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -430,8 +430,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 5 Item 2",
-                                                                   "url":  "https://example.com/f5/item-2/",
+                                                                   "title":  "Ask HN",
+                                                                   "url":  "https://news.ycombinator.com/ask",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -439,8 +439,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 5 Item 3",
-                                                                   "url":  "https://example.com/f5/item-3/",
+                                                                   "title":  "Hacker News Classic",
+                                                                   "url":  "https://news.ycombinator.com/classic",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -448,8 +448,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 5 Item 4",
-                                                                   "url":  "https://example.com/f5/item-4/",
+                                                                   "title":  "Hacker News Lists",
+                                                                   "url":  "https://news.ycombinator.com/lists",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -457,8 +457,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 5 Item 5",
-                                                                   "url":  "https://example.com/f5/item-5/",
+                                                                   "title":  "Paul Graham Essays",
+                                                                   "url":  "https://www.paulgraham.com/articles.html",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -466,8 +466,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 5 Item 6",
-                                                                   "url":  "https://example.com/f5/item-6/",
+                                                                   "title":  "Do Things that Don\u0027t Scale",
+                                                                   "url":  "https://www.paulgraham.com/ds.html",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -475,8 +475,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 5 Item 7",
-                                                                   "url":  "https://example.com/f5/item-7/",
+                                                                   "title":  "How to Do Great Work",
+                                                                   "url":  "https://www.paulgraham.com/greatwork.html",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -484,8 +484,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 5 Item 1 (Dup)",
-                                                                   "url":  "https://www.example.com/f5/item-1/?utm_source=dup",
+                                                                   "title":  "Show HN (Dup)",
+                                                                   "url":  "https://news.ycombinator.com/show?utm_source=dup8",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -493,8 +493,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 5 Item 2 (Dup)",
-                                                                   "url":  "https://example.com/f5/item-2",
+                                                                   "title":  "Ask HN (Dup)",
+                                                                   "url":  "https://news.ycombinator.com/ask?utm_source=dup9",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",
@@ -502,8 +502,8 @@
                                                                             ]
                                                                },
                                                                {
-                                                                   "title":  "Folder 5 Item 3 (Dup)",
-                                                                   "url":  "https://example.com/f5/item-3/",
+                                                                   "title":  "Hacker News Classic (Dup)",
+                                                                   "url":  "https://news.ycombinator.com/classic?utm_source=dup10",
                                                                    "source_type":  "web",
                                                                    "tags":  [
                                                                                 "same",

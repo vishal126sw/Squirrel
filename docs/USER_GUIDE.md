@@ -77,7 +77,7 @@ Welcome to your **Squirrel app**—a cozy, local-first home for stashing Instagr
 Open **Settings** via the gear icon (`⚙`) at the bottom-right of the sidebar.
 
 - **Strictly In-Memory:** Your optional **Gemini API Token** is validated directly against the Gemini API and kept **only in RAM** (React memory). It is **never** written to `localStorage`, `sessionStorage`, cookies, IndexedDB, SQLite, or Firebase. Refreshing or closing the tab clears it immediately.
-- **Read-Only Ask Assistant:** The **Ask** button stays visible to the left of the Search bar and uses `gemini-helium` by default. If no valid token is set, clicking **Ask** shows a warm notification linking straight to **Settings**. With a valid token, ask questions scoped to **This Collection**, **This Stash**, or **Whole App** and click citation chips to jump to any Stash, Collection, or Acorn.
+- **Ask Assistant (Read-Only + Confirmed Actions):** The **Ask** button stays visible to the left of the Search bar. If no valid token is set, clicking **Ask** shows a warm notification linking straight to **Settings**. With a valid token, ask read-only questions or request supported changes (**Move Acorns**, **Create Stash / Collection**, **Create Acorns (bulk URL add)**, **Add / Edit Trait**, or **Soft-Delete to Recycle Bin**). Ask always shows a read-only preview card first—nothing changes until you click **Confirm**, and completed actions include an inline **Undo** button. Short-term chat history stays in memory across closing the popup or clicking citations, and clears only when you click **New chat** or when your Gemini token expires/is cleared. Referencing *"this stash"* when not viewing a Stash warns you directly without guessing.
 - **Safety Warnings:** Changing the timer triggers a confirmation notification in the bottom-left **Notifications** popup (and warns if set above `60` minutes).
 - **Manual Clear:** Click the trash icon in Settings or **Clear Token** inside **Ask** to wipe the token immediately.
 
@@ -96,6 +96,7 @@ Open **Settings** via the gear icon (`⚙`) at the bottom-right of the sidebar.
 
 ## Changelog / Last Updated
 
+- **2027-01-02 (`0.3.0`):** Upgraded **Ask** from read-only to confirmed actions (`move_acorns`, `create_node`, `create_acorns`, `rename`, `add_trait`, `set_trait_values`, `soft_delete`) with two-phase Proposal → Confirm preview cards, short-term in-memory history, strict `"this stash"` scope guard, live stale-preview checks, and inline **Undo**.
 - **2027-01-02 (`0.2.1`):** Added **Export** section in **Settings** (`GET /v1/export?format=json|md&scope=...`) supporting Whole App or single Stash/Collection downloads with secrets excluded.
 - **2027-01-02 (`0.1.19`):** Added **Stash Health / Cleanup** dropdown & modal (**Duplicates** + on-demand **Dead / Unreachable Links** scan) and **Auto-Enrich on "Stash it"** (`POST /v1/enrich` + optional in-memory Gemini **Suggest Tags** button).
 - **2027-01-01:** Updated **Keyboard shortcuts** in **Settings** with an Acorn & Paper sliding toggle switch, blank initial bindings, rows revealed only when enabled, and **Clear All** replacing **Reset to Defaults**.

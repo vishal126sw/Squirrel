@@ -128,6 +128,54 @@ async function pingGeminiToken(token: string): Promise<{ ok: boolean; error?: st
 }
 
 const MODEL_STORAGE_KEY = 'squirrel.geminiModelId';
+const SESSION_TOKEN_KEY = 'squirrel.geminiSessionToken';
+
+interface StoredSessionToken {
+  secret: string;
+  isValid: boolean;
+  expiresAt: number;
+  ttlMinutes: number;
+  hideTimer: boolean;
+}
+
+function loadSessionToken(): StoredSessionToken | null {
+  try {
+    const raw = window.sessionStorage.getItem(SESSION_TOKEN_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<StoredSessionToken>;
+    if (
+      typeof parsed.secret === 'string' &&
+      parsed.secret.length > 0 &&
+      typeof parsed.expiresAt === 'number' &&
+      parsed.expiresAt > Date.now()
+    ) {
+      return {
+        secret: parsed.secret,
+        isValid: Boolean(parsed.isValid),
+        expiresAt: parsed.expiresAt,
+        ttlMinutes:
+          typeof parsed.ttlMinutes === 'number' ? clampMinutes(parsed.ttlMinutes) : 30,
+        hideTimer: Boolean(parsed.hideTimer),
+      };
+    }
+    window.sessionStorage.removeItem(SESSION_TOKEN_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
+
+function saveSessionToken(data: StoredSessionToken | null): void {
+  try {
+    if (!data) {
+      window.sessionStorage.removeItem(SESSION_TOKEN_KEY);
+    } else {
+      window.sessionStorage.setItem(SESSION_TOKEN_KEY, JSON.stringify(data));
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 function loadSavedModelId(fallback: GeminiModelId): GeminiModelId {
   try {
@@ -144,10 +192,12 @@ function loadSavedModelId(fallback: GeminiModelId): GeminiModelId {
 export function useEphemeralSecret(
   options: UseEphemeralSecretOptions = {},
 ): UseEphemeralSecretResult {
-  const initialTtl = clampMinutes(options.defaultTtlMinutes ?? 30);
+  const initialSession = loadSessionToken();
+  const initialTtl =
+    initialSession?.ttlMinutes ?? clampMinutes(options.defaultTtlMinutes ?? 30);
 
-  const [secret, setSecretState] = useState<string>('');
-  const [isValid, setIsValid] = useState<boolean>(false);
+  const [secret, setSecretState] = useState<string>(initialSession?.secret ?? '');
+  const [isValid, setIsValid] = useState<boolean>(initialSession?.isValid ?? false);
   const [validating, setValidating] = useState<boolean>(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [modelId, setModelIdState] = useState<GeminiModelId>(() =>
@@ -161,14 +211,38 @@ export function useEphemeralSecret(
       // Ignore storage errors
     }
   }, []);
-  const [hideTimer, setHideTimer] = useState<boolean>(false);
+  const [hideTimer, setHideTimerState] = useState<boolean>(
+    initialSession?.hideTimer ?? false,
+  );
   const [ttlMinutes, setTtlMinutesState] = useState<number>(initialTtl);
-  const [expiresAt, setExpiresAt] = useState<number | null>(null);
-  const [remainingSeconds, setRemainingSeconds] = useState<number>(0);
+  const [expiresAt, setExpiresAt] = useState<number | null>(
+    initialSession?.expiresAt ?? null,
+  );
+  const [remainingSeconds, setRemainingSeconds] = useState<number>(() =>
+    initialSession
+      ? Math.max(0, Math.ceil((initialSession.expiresAt - Date.now()) / 1000))
+      : 0,
+  );
   const [wasAutoCleared, setWasAutoCleared] = useState<boolean>(false);
 
   const secretRef = useRef<string>('');
   secretRef.current = secret;
+
+  const setHideTimer = useCallback(
+    (hidden: boolean) => {
+      setHideTimerState(hidden);
+      if (secretRef.current && expiresAt !== null) {
+        saveSessionToken({
+          secret: secretRef.current,
+          isValid,
+          expiresAt,
+          ttlMinutes,
+          hideTimer: hidden,
+        });
+      }
+    },
+    [expiresAt, isValid, ttlMinutes],
+  );
 
   const clearNow = useCallback(() => {
     secretRef.current = '';
@@ -179,6 +253,7 @@ export function useEphemeralSecret(
     setExpiresAt(null);
     setRemainingSeconds(0);
     setWasAutoCleared(false);
+    saveSessionToken(null);
   }, []);
 
   const setSecret = useCallback(
@@ -201,8 +276,15 @@ export function useEphemeralSecret(
       setExpiresAt(deadline);
       setRemainingSeconds(effectiveTtl * 60);
       setWasAutoCleared(false);
+      saveSessionToken({
+        secret: value,
+        isValid: true,
+        expiresAt: deadline,
+        ttlMinutes: effectiveTtl,
+        hideTimer,
+      });
     },
-    [ttlMinutes, clearNow],
+    [ttlMinutes, hideTimer, clearNow],
   );
 
   const validateAndSetSecret = useCallback(
@@ -227,15 +309,25 @@ export function useEphemeralSecret(
     [setSecret],
   );
 
-  const setTtlMinutes = useCallback((minutes: number) => {
-    const clamped = clampMinutes(minutes);
-    setTtlMinutesState(clamped);
-    if (secretRef.current) {
-      const deadline = Date.now() + clamped * 60 * 1000;
-      setExpiresAt(deadline);
-      setRemainingSeconds(clamped * 60);
-    }
-  }, []);
+  const setTtlMinutes = useCallback(
+    (minutes: number) => {
+      const clamped = clampMinutes(minutes);
+      setTtlMinutesState(clamped);
+      if (secretRef.current) {
+        const deadline = Date.now() + clamped * 60 * 1000;
+        setExpiresAt(deadline);
+        setRemainingSeconds(clamped * 60);
+        saveSessionToken({
+          secret: secretRef.current,
+          isValid,
+          expiresAt: deadline,
+          ttlMinutes: clamped,
+          hideTimer,
+        });
+      }
+    },
+    [hideTimer, isValid],
+  );
 
   const getSecret = useCallback((): string | null => {
     if (!secretRef.current) return null;
@@ -259,6 +351,7 @@ export function useEphemeralSecret(
         setExpiresAt(null);
         setRemainingSeconds(0);
         setWasAutoCleared(true);
+        saveSessionToken(null);
         return;
       }
       setRemainingSeconds(Math.ceil(leftMs / 1000));

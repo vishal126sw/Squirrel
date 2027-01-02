@@ -142,3 +142,7 @@ $RECYCLE.BIN/
 *.swp
 *.swo
 *~
+
+# Local-only future feature notes
+docs/FUTURE_IDEAS.md
+docs/IMPORTANT_IDEAS.md

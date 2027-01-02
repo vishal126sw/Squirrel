@@ -284,6 +284,7 @@ export function FolderTreeNode({
         <div
           role="button"
           tabIndex={0}
+          data-node-id={node.id}
           draggable
           onDragStart={handleDragStart}
           onDragEnd={onDragEndNode}

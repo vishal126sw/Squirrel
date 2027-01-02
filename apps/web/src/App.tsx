@@ -191,10 +191,106 @@ export function App() {
     await itemsState.refresh();
   });
 
+  const runFlipSlideAfterRefresh = async (
+    itemSelector: string,
+    refreshFn: () => Promise<void>,
+  ) => {
+    const before = new Map<string, number>();
+    document.querySelectorAll(itemSelector).forEach((node) => {
+      const id =
+        node.getAttribute('data-node-id') ?? node.getAttribute('data-item-id');
+      if (id) {
+        before.set(id, node.getBoundingClientRect().top);
+      }
+    });
+
+    await refreshFn();
+
+    window.requestAnimationFrame(() => {
+      document.querySelectorAll(itemSelector).forEach((node) => {
+        const id =
+          node.getAttribute('data-node-id') ?? node.getAttribute('data-item-id');
+        if (!id || !before.has(id)) return;
+        const afterTop = node.getBoundingClientRect().top;
+        const dy = (before.get(id) ?? afterTop) - afterTop;
+        if (Math.abs(dy) < 1) return;
+
+        const el = node as HTMLElement;
+        el.style.transition = 'none';
+        el.style.transform = `translateY(${dy}px)`;
+        void el.offsetHeight;
+        el.style.transition = 'transform 750ms cubic-bezier(0.22, 1, 0.36, 1)';
+        el.style.transform = 'translateY(0)';
+        window.setTimeout(() => {
+          el.style.transition = '';
+          el.style.transform = '';
+        }, 800);
+      });
+    });
+  };
+
   const askState = useAskBurrow({
     client: apiClient,
     geminiToken,
     activeNode,
+    onMutated: async () => {
+      await Promise.all([
+        tree.refresh(),
+        rootLists.refresh(),
+        itemsState.refresh(),
+        effectiveProps.refresh(),
+        trash.refresh(),
+      ]);
+    },
+    onRenamed: ({ entityType, id, newName }) => {
+      const isAcorn = entityType === 'acorn';
+      if (!isAcorn) {
+        setSidebarCollapsed(false);
+      }
+      const selector = isAcorn
+        ? `[data-item-id="${CSS.escape(id)}"]`
+        : `[data-node-id="${CSS.escape(id)}"]`;
+      const groupSelector = isAcorn ? '[data-item-id]' : '[data-node-id]';
+      const reducedMotion =
+        window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const el = document.querySelector(selector);
+      if (reducedMotion || !el) {
+        if (el) {
+          el.classList.add('sq-rename-highlight');
+          window.setTimeout(() => el.classList.remove('sq-rename-highlight'), 1200);
+        }
+        return;
+      }
+
+      // Step 1 (0–750ms): Animate rename in place.
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const textEl = el.querySelector(
+        isAcorn ? '.sq-item-title-btn' : '.sq-tree-name',
+      );
+      if (textEl && newName) {
+        textEl.textContent = newName;
+      }
+      el.classList.remove('sq-rename-highlight');
+      void (el as HTMLElement).offsetWidth;
+      el.classList.add('sq-rename-highlight');
+
+      // Step 2: 1s stationary pause holding highlight so user can read the new name.
+      // Step 3 (1000ms+): 750ms FLIP-slide to the new sorted position, then fade out highlight.
+      window.setTimeout(() => {
+        void runFlipSlideAfterRefresh(groupSelector, async () => {
+          await Promise.all([
+            tree.refresh(),
+            rootLists.refresh(),
+            itemsState.refresh(),
+          ]);
+        });
+        window.setTimeout(() => {
+          el.classList.remove('sq-rename-highlight');
+        }, 800);
+      }, 1000);
+    },
   });
 
   const handleOpenAsk = () => {
@@ -211,11 +307,50 @@ export function App() {
     setAskOpen(true);
   };
 
+  const blinkTargetElement = (selector: string) => {
+    window.setTimeout(() => {
+      const el = document.querySelector(selector);
+      if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.classList.remove('sq-highlight-blink');
+      // Force reflow so repeated clicks re-trigger the animation.
+      void (el as HTMLElement).offsetWidth;
+      el.classList.add('sq-highlight-blink');
+      window.setTimeout(() => {
+        el.classList.remove('sq-highlight-blink');
+      }, 1900);
+    }, 220);
+  };
+
+  const handleHoverCitation = (citation: AskCitation | null) => {
+    document
+      .querySelectorAll('.sq-hover-blink')
+      .forEach((node) => node.classList.remove('sq-hover-blink'));
+    if (!citation) return;
+
+    let el: Element | null = null;
+    if (citation.entity_type === 'acorn') {
+      el = document.querySelector(`[data-item-id="${CSS.escape(citation.id)}"]`);
+      if (!el && citation.list_id) {
+        el = document.querySelector(`[data-node-id="${CSS.escape(citation.list_id)}"]`);
+      }
+    } else {
+      el = document.querySelector(`[data-node-id="${CSS.escape(citation.id)}"]`);
+    }
+
+    if (el) {
+      el.classList.add('sq-hover-blink');
+    }
+  };
+
   const handleNavigateCitation = (citation: AskCitation) => {
     if (citation.entity_type === 'acorn') {
       handleJumpToNodeId(citation.list_id ?? null);
+      blinkTargetElement(`[data-item-id="${CSS.escape(citation.id)}"]`);
     } else {
+      setSidebarCollapsed(false);
       handleJumpToNodeId(citation.id);
+      blinkTargetElement(`[data-node-id="${CSS.escape(citation.id)}"]`);
     }
   };
 
@@ -723,8 +858,13 @@ export function App() {
         activeNode={activeNode}
         geminiToken={geminiToken}
         askState={askState}
-        onClose={() => setAskOpen(false)}
+        onClose={() => {
+          handleHoverCitation(null);
+          setAskOpen(false);
+        }}
+        onOpenSettings={handleOpenSettings}
         onNavigateCitation={handleNavigateCitation}
+        onHoverCitation={handleHoverCitation}
       />
 
       <StashHealthModal

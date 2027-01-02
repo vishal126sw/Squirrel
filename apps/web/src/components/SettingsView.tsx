@@ -192,8 +192,9 @@ export function SettingsView({
 
               {infoOpen && (
                 <div className="sq-info-popover" role="tooltip">
-                  Kept strictly in memory only. Automatically wiped when the
-                  timer expires or when you refresh/close this tab.
+                  Kept only in browser session memory (`sessionStorage`).
+                  Survives page refreshes and clears when the timer expires or
+                  when you close this tab.
                 </div>
               )}
             </div>
@@ -364,9 +365,18 @@ export function SettingsView({
               title="Default Gemini model"
               aria-label="Default Gemini model"
               value={geminiToken.modelId}
-              onChange={(e) =>
-                geminiToken.setModelId(e.target.value as GeminiModelId)
-              }
+              onChange={(e) => {
+                const next = e.target.value as GeminiModelId;
+                geminiToken.setModelId(next);
+                if (next === 'gemini-4-carbon') {
+                  notifications.notify({
+                    level: 'warning',
+                    title: 'Paid-Tier Model Selected',
+                    message:
+                      'gemini-4-carbon is a paid-tier deep-reasoning model and may incur higher API costs.',
+                  });
+                }
+              }}
             >
               {GEMINI_MODELS.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -383,6 +393,16 @@ export function SettingsView({
               {geminiToken.validating ? 'Validating…' : 'Apply'}
             </button>
           </div>
+
+          {geminiToken.modelId === 'gemini-4-carbon' && (
+            <div className="sq-shortcut-warning" role="alert">
+              <span>
+                <strong>Warning:</strong> <code>gemini-4-carbon</code> is a
+                paid-tier deep-reasoning model and may incur higher API usage
+                costs.
+              </span>
+            </div>
+          )}
 
           {geminiToken.validationError && (
             <div className="sq-banner-error" style={{ marginTop: '8px' }}>
